@@ -13,11 +13,12 @@ struct FirstAppearModifier: ViewModifier {
     @State private var hasAppeared = false
 
     func body(content: Content) -> some View {
-        content.onAppear {
-            if !hasAppeared {
-                action()
-                hasAppeared = true
+        content
+            .onAppear {
+                if !hasAppeared {
+                    action()
+                    hasAppeared = true
+                }
             }
-        }
     }
 }

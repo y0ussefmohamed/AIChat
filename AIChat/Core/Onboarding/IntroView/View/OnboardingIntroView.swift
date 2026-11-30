@@ -63,7 +63,6 @@ extension OnboardingIntroView {
         viewModel: OnboardingIntroViewModel(interactor: CoreInteractor(container: container)),
         onNavigate: { _ in }
     )
-    .previewEnvironment()
     .environment(container)
     .environment(logManager)
 }
@@ -78,7 +77,6 @@ extension OnboardingIntroView {
         viewModel: OnboardingIntroViewModel(interactor: CoreInteractor(container: container)),
         onNavigate: { _ in }
     )
-    .previewEnvironment()
     .environment(container)
     .environment(logManager)
 }

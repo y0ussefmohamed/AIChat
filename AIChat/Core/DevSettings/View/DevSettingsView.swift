@@ -116,5 +116,4 @@ private extension DevSettingsView {
 #Preview {
     DevSettingsView(viewModel: DevSettingsViewModel(interactor: CoreInteractor(container: DevPreview.shared.container)))
         .environment(LogManager(services: [ConsoleService()]))
-        .previewEnvironment()
 }

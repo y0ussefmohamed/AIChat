@@ -142,22 +142,6 @@ class DependencyContainer {
 final class DevPreview {
     static let shared = DevPreview()
 
-    /// Returns a fresh container on every access, so previews can register
-    /// overrides (e.g. a slow AvatarManager) without affecting other previews.
-    var container: DependencyContainer {
-        let container = DependencyContainer()
-        container.register(AuthManager.self, service: authManager)
-        container.register(UserManager.self, service: userManager)
-        container.register(AIManager.self, service: aiManager)
-        container.register(AvatarManager.self, service: avatarManager)
-        container.register(ChatManager.self, service: chatManager)
-        container.register(LogManager.self, service: logManager)
-        container.register(PushManager.self, service: pushManager)
-        container.register(ABTestManager.self, service: abTestManager)
-        container.register(AppState.self, service: appState)
-        return container
-    }
-
     let authManager: AuthManager
     let userManager: UserManager
     let aiManager: AIManager
@@ -179,4 +163,21 @@ final class DevPreview {
         self.abTestManager = ABTestManager(service: MockABTestService(createAccountTest: true, onboardingCommunityTest: true, categoryRowTest: .default), logManager: logManager)
         self.appState = AppState(showTabBar: showTabBar)
     }
+
+    /// Returns a fresh container on every access, so previews can register
+    /// overrides (e.g. a slow AvatarManager) without affecting other previews.
+    var container: DependencyContainer {
+        let container = DependencyContainer()
+        container.register(AuthManager.self, service: authManager)
+        container.register(UserManager.self, service: userManager)
+        container.register(AIManager.self, service: aiManager)
+        container.register(AvatarManager.self, service: avatarManager)
+        container.register(ChatManager.self, service: chatManager)
+        container.register(LogManager.self, service: logManager)
+        container.register(PushManager.self, service: pushManager)
+        container.register(ABTestManager.self, service: abTestManager)
+        container.register(AppState.self, service: appState)
+        return container
+    }
+
 }

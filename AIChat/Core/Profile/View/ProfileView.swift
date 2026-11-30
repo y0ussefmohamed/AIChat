@@ -7,9 +7,6 @@
 
 import SwiftUI
 
-
-
-
 struct ProfileView: View {
     @Environment(DependencyContainer.self) private var container
     @State var viewModel: ProfileViewModel

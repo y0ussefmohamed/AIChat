@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import _AuthenticationServices_SwiftUI
 
 enum LinkProviderViewOptions: String {
     case signIn
@@ -49,6 +50,10 @@ class LinkProviderViewModel {
     init(interactor: LinkProviderInteractor, usageOption: LinkProviderViewOptions) {
         self.interactor = interactor
         self.usageOption = usageOption
+    }
+
+    var usageOptionAppleLabel: SignInWithAppleButton.Label {
+        usageOption == .signIn ? .signIn : .signUp
     }
 
     func onSwitchModePressed() {

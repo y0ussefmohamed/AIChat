@@ -42,9 +42,7 @@ struct TabBarView: View {
         }
         .screenAppearAnalytics(viewName: "TabBarView")
         .onChange(of: selectedTab) { _, newTab in
-            logManager.trackEvent(
-                event: TabBarViewEvent.tabSelected(tab: newTab)
-            )
+            logManager.trackEvent(event: TabBarViewEvent.tabSelected(tab: newTab))
         }
     }
 }
@@ -76,5 +74,4 @@ extension TabBarView {
 #Preview {
     TabBarView()
         .previewContainerEnvironment()
-        .previewEnvironment()
 }

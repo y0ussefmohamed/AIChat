@@ -254,7 +254,6 @@ extension ExploreView {
 
     private var popularSection: some View {
         Section {
-
             ForEach(viewModel.popularAvatars, id: \.self) { avatar in
                 CustomListCellView(
                     avatarName: avatar.name,

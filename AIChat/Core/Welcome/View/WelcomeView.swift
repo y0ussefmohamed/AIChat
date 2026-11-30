@@ -150,7 +150,6 @@ extension WelcomeView {
     container.register(LogManager.self, service: logManager)
 
     return WelcomeView(viewModel: WelcomeViewModel(interactor: CoreInteractor(container: container)))
-        .previewEnvironment()
         .environment(container)
         .environment(logManager)
 }

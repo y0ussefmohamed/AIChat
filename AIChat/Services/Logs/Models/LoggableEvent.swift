@@ -7,7 +7,6 @@
 
 import Foundation
 
-/// protocol for event parameters
 protocol LoggableEvent {
     var type: LogType { get }
     var eventName: String { get }
@@ -15,7 +14,7 @@ protocol LoggableEvent {
 }
 
 // MARK: - NOW WE CAN USE THIS DIRECTLY WITHOUT MAKING AN ENUM
-/// this is used to not make an enum that conforms to `LoggableEvent` each time you want to make an event... just create an object using this struct
+/// this is used to not make an enum that conforms to `LoggableEvent` each time you want to make a single event... just create an object using this struct
 struct AnyLoggableEvent: LoggableEvent {
     let type: LogType
     let eventName: String
@@ -29,7 +28,7 @@ struct AnyLoggableEvent: LoggableEvent {
 }
 
 // MARK: - BEFORE DOING THE STRUCT ABOVE
-/// this has to be created before doing the struct
+/// an enum has to be created every time in order to make one single event
 enum EventExample: LoggableEvent, CaseIterable {
     case alpha, beta, gamma
 

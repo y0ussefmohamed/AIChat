@@ -158,6 +158,9 @@ extension View {
 
         container.register(AppState.self, service: AppState(showTabBar: isSignedIn))
 
-        return self.environment(container)
+        return
+            self
+            .environment(container)
+            .environment(container.resolve(LogManager.self))
     }
 }

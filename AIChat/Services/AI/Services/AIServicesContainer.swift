@@ -18,6 +18,6 @@ struct MockAIServices: AIServicesContainer {
 }
 
 struct ProductionAIServices: AIServicesContainer {
-    let imageService: AIImageService = PollinationsAIImageService()
+    let imageService: AIImageService = PrexzyAIImageService()
     let textService: AITextService = GroqAITextService()
 }

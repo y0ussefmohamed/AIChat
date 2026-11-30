@@ -12,7 +12,7 @@ import SwiftUI
 
 struct FirebaseAuthServices: AuthService {
     /// listens for every change in the `Auth.auth().currentUser` Status
-    func addAuthenticatedUserListener(action: (any NSObjectProtocol) -> Void) -> AsyncStream<UserAuthInfo?> {
+    func addAuthenticatedUserListener(action: (_ listener: any NSObjectProtocol) -> Void) -> AsyncStream<UserAuthInfo?> {
         AsyncStream { continuation in
             let listener = Auth.auth().addStateDidChangeListener { _, currentUser in
                 if let currentUser {

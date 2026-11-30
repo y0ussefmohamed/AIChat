@@ -11,6 +11,7 @@ import SwiftUI
 @MainActor
 @Observable
 class LogManager {
+    // Composite Pattern; Each Different LogService is used the exact same way
     private let services: [LogService]
 
     init(services: [LogService]) {

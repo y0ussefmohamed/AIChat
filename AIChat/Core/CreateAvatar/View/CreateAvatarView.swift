@@ -153,6 +153,12 @@ struct CreateAvatarView: View {
             }
             .padding(.horizontal, 10)
             .removeListRowFormatting()
+
+            if let error = viewModel.imageGenerationError {
+                Text(error)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 }

@@ -40,7 +40,7 @@ struct LinkProviderView: View {
                 }
                 .padding(.vertical, 8)
 
-                SignInWithAppleButton(viewModel.usageOption == .signIn ? .signIn : .signUp) { _ in
+                SignInWithAppleButton(viewModel.usageOptionAppleLabel) { _ in
                     // No logic requested
                 } onCompletion: { _ in
                     // No logic requested

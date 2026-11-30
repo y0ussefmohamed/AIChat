@@ -2,24 +2,6 @@ import Foundation
 import UserNotifications
 import SwiftfulUtilities
 
-struct PushNotificationRequest {
-    let id: String
-    let title: String
-    let body: String
-    let sound: Bool
-    let timeInterval: TimeInterval
-    let repeats: Bool
-}
-
-@MainActor
-protocol PushNotificationService {
-    func getNotificationStatus() async throws -> UNAuthorizationStatus
-    func requestAuthorization() async throws -> Bool
-    func canRequestAuthorization() async -> Bool
-    func removeAllPendingNotifications()
-    func scheduleNotification(request: PushNotificationRequest) async throws
-}
-
 @MainActor
 struct LocalPushNotificationService: PushNotificationService {
     func getNotificationStatus() async throws -> UNAuthorizationStatus {

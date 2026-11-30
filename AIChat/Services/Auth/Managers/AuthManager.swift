@@ -26,94 +26,6 @@ class AuthManager {
         self.addAuthListener()
     }
 
-    enum AuthManagerEvent: LoggableEvent {
-        case signInAnonymousStart, signInAnonymousSuccess(user: UserAuthInfo, isNewUser: Bool), signInAnonymousFail(error: Error)
-        case signInAppleStart, signInAppleSuccess(user: UserAuthInfo, isNewUser: Bool), signInAppleFail(error: Error)
-        case signInEmailStart, signInEmailSuccess(user: UserAuthInfo, isNewUser: Bool), signInEmailFail(error: Error)
-        case createAccountEmailStart, createAccountEmailSuccess(user: UserAuthInfo, isNewUser: Bool), createAccountEmailFail(error: Error)
-        case signOutSuccess(user: UserAuthInfo?), signOutFail(error: Error)
-        case deleteAccountStart(user: UserAuthInfo?), deleteAccountSuccess, deleteAccountFail(error: Error)
-
-        var eventName: String {
-            switch self {
-            case .signInAnonymousStart:
-                return "AuthManager_SignInAnonymous_Start"
-            case .signInAnonymousSuccess:
-                return "AuthManager_SignInAnonymous_Success"
-            case .signInAnonymousFail:
-                return "AuthManager_SignInAnonymous_Fail"
-            case .signInAppleStart:
-                return "AuthManager_SignInApple_Start"
-            case .signInAppleSuccess:
-                return "AuthManager_SignInApple_Success"
-            case .signInAppleFail:
-                return "AuthManager_SignInApple_Fail"
-            case .signInEmailStart:
-                return "AuthManager_SignInEmail_Start"
-            case .signInEmailSuccess:
-                return "AuthManager_SignInEmail_Success"
-            case .signInEmailFail:
-                return "AuthManager_SignInEmail_Fail"
-            case .createAccountEmailStart:
-                return "AuthManager_CreateAccountEmail_Start"
-            case .createAccountEmailSuccess:
-                return "AuthManager_CreateAccountEmail_Success"
-            case .createAccountEmailFail:
-                return "AuthManager_CreateAccountEmail_Fail"
-            case .signOutSuccess:
-                return "AuthManager_SignOut_Success"
-            case .signOutFail:
-                return "AuthManager_SignOut_Fail"
-            case .deleteAccountStart:
-                return "AuthManager_DeleteAccount_Start"
-            case .deleteAccountSuccess:
-                return "AuthManager_DeleteAccount_Success"
-            case .deleteAccountFail:
-                return "AuthManager_DeleteAccount_Fail"
-            }
-        }
-
-        var parameters: [String: Any]? {
-            switch self {
-            case .signInAnonymousSuccess(user: let user, isNewUser: let isNewUser),
-                 .signInAppleSuccess(user: let user, isNewUser: let isNewUser),
-                 .signInEmailSuccess(user: let user, isNewUser: let isNewUser),
-                 .createAccountEmailSuccess(user: let user, isNewUser: let isNewUser):
-                return user.asEventParameter
-                    .merged(isNewUser.asEventParameter(key: "is_new_user"))
-
-            case .signOutSuccess(user: let user),
-                 .deleteAccountStart(user: let user):
-                return user?.asEventParameter
-
-            case .signInAnonymousFail(error: let error),
-                 .signInAppleFail(error: let error),
-                 .signInEmailFail(error: let error),
-                 .createAccountEmailFail(error: let error),
-                 .signOutFail(error: let error),
-                 .deleteAccountFail(error: let error):
-                return error.asEventParameter
-
-            default:
-                return nil
-            }
-        }
-
-        var type: LogType {
-            switch self {
-            case .signInAnonymousFail,
-                 .signInAppleFail,
-                 .signInEmailFail,
-                 .createAccountEmailFail,
-                 .signOutFail,
-                 .deleteAccountFail:
-                return .warning
-            default:
-                return .analytic
-            }
-        }
-    }
-
     private func addAuthListener() {
         if let listener {
             service.removeAuthenticatedUserListener(listener)
@@ -248,4 +160,95 @@ class AuthManager {
             throw error
         }
     }
+}
+
+extension AuthManager {
+    enum AuthManagerEvent: LoggableEvent {
+        case signInAnonymousStart, signInAnonymousSuccess(user: UserAuthInfo, isNewUser: Bool), signInAnonymousFail(error: Error)
+        case signInAppleStart, signInAppleSuccess(user: UserAuthInfo, isNewUser: Bool), signInAppleFail(error: Error)
+        case signInEmailStart, signInEmailSuccess(user: UserAuthInfo, isNewUser: Bool), signInEmailFail(error: Error)
+        case createAccountEmailStart, createAccountEmailSuccess(user: UserAuthInfo, isNewUser: Bool), createAccountEmailFail(error: Error)
+        case signOutSuccess(user: UserAuthInfo?), signOutFail(error: Error)
+        case deleteAccountStart(user: UserAuthInfo?), deleteAccountSuccess, deleteAccountFail(error: Error)
+
+        var eventName: String {
+            switch self {
+            case .signInAnonymousStart:
+                return "AuthManager_SignInAnonymous_Start"
+            case .signInAnonymousSuccess:
+                return "AuthManager_SignInAnonymous_Success"
+            case .signInAnonymousFail:
+                return "AuthManager_SignInAnonymous_Fail"
+            case .signInAppleStart:
+                return "AuthManager_SignInApple_Start"
+            case .signInAppleSuccess:
+                return "AuthManager_SignInApple_Success"
+            case .signInAppleFail:
+                return "AuthManager_SignInApple_Fail"
+            case .signInEmailStart:
+                return "AuthManager_SignInEmail_Start"
+            case .signInEmailSuccess:
+                return "AuthManager_SignInEmail_Success"
+            case .signInEmailFail:
+                return "AuthManager_SignInEmail_Fail"
+            case .createAccountEmailStart:
+                return "AuthManager_CreateAccountEmail_Start"
+            case .createAccountEmailSuccess:
+                return "AuthManager_CreateAccountEmail_Success"
+            case .createAccountEmailFail:
+                return "AuthManager_CreateAccountEmail_Fail"
+            case .signOutSuccess:
+                return "AuthManager_SignOut_Success"
+            case .signOutFail:
+                return "AuthManager_SignOut_Fail"
+            case .deleteAccountStart:
+                return "AuthManager_DeleteAccount_Start"
+            case .deleteAccountSuccess:
+                return "AuthManager_DeleteAccount_Success"
+            case .deleteAccountFail:
+                return "AuthManager_DeleteAccount_Fail"
+            }
+        }
+
+        var parameters: [String: Any]? {
+            switch self {
+            case .signInAnonymousSuccess(user: let user, isNewUser: let isNewUser),
+                 .signInAppleSuccess(user: let user, isNewUser: let isNewUser),
+                 .signInEmailSuccess(user: let user, isNewUser: let isNewUser),
+                 .createAccountEmailSuccess(user: let user, isNewUser: let isNewUser):
+                return user.asEventParameter
+                    .merged(isNewUser.asEventParameter(key: "is_new_user"))
+
+            case .signOutSuccess(user: let user),
+                 .deleteAccountStart(user: let user):
+                return user?.asEventParameter
+
+            case .signInAnonymousFail(error: let error),
+                 .signInAppleFail(error: let error),
+                 .signInEmailFail(error: let error),
+                 .createAccountEmailFail(error: let error),
+                 .signOutFail(error: let error),
+                 .deleteAccountFail(error: let error):
+                return error.asEventParameter
+
+            default:
+                return nil
+            }
+        }
+
+        var type: LogType {
+            switch self {
+            case .signInAnonymousFail,
+                 .signInAppleFail,
+                 .signInEmailFail,
+                 .createAccountEmailFail,
+                 .signOutFail,
+                 .deleteAccountFail:
+                return .warning
+            default:
+                return .analytic
+            }
+        }
+    }
+
 }

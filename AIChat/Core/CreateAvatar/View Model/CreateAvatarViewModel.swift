@@ -14,6 +14,7 @@ class CreateAvatarViewModel {
 
     private(set) var isGeneratingImage: Bool?
     private(set) var generatedImage: UIImage?
+    private(set) var imageGenerationError: String?
 
     var isSavingAvatar: Bool = false
     var avatarName: String = ""
@@ -32,9 +33,12 @@ class CreateAvatarViewModel {
     }
 
     func onGenerateImagePressed() {
+        guard isGeneratingImage != true else { return }
+        isGeneratingImage = true
+        imageGenerationError = nil
+
         Task { @MainActor in
             defer { isGeneratingImage = false }
-            isGeneratingImage = true
 
             let prompt = "\(avatarName) is a \(characterOption.rawValue) that is \(characterAction.rawValue) in the \(characterLocation.rawValue)"
 
@@ -44,6 +48,7 @@ class CreateAvatarViewModel {
                 generatedImage = try await interactor.generateImage(input: prompt)
                 interactor.trackEvent(event: CreateAvatarViewEvent.generateImageSuccess)
             } catch {
+                imageGenerationError = error.localizedDescription
                 interactor.trackEvent(event: CreateAvatarViewEvent.generateImageFail(error: error))
             }
         }
@@ -86,6 +91,7 @@ class CreateAvatarViewModel {
 
     func resetForm() {
         generatedImage = nil
+        imageGenerationError = nil
         avatarName = ""
         characterAction = .default
         characterOption = .default

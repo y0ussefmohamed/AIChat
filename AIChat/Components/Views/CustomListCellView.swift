@@ -17,7 +17,6 @@ struct CustomListCellView: View {
             ZStack {
                 if let imageName {
                     ImageLoaderView(imageUrlString: imageName)
-
                 } else {
                     Rectangle()
                         .fill(.secondary)
