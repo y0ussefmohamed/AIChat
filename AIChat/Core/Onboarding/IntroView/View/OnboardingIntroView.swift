@@ -58,13 +58,11 @@ extension OnboardingIntroView {
     let logManager = LogManager(services: [ConsoleService()])
     container.register(LogManager.self, service: logManager)
     container.register(ABTestManager.self, service: ABTestManager(service: MockABTestService(onboardingCommunityTest: false)))
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return OnboardingIntroView(
-        viewModel: OnboardingIntroViewModel(interactor: CoreInteractor(container: container)),
-        onNavigate: { _ in }
-    )
-    .environment(container)
-    .environment(logManager)
+    return coreBuilder.onboardingIntroView(onNavigate: { _ in })
+        .previewEnvironment()
+        .environment(logManager)
 }
 
 #Preview("Onboarding AB Test") {
@@ -72,11 +70,9 @@ extension OnboardingIntroView {
     let logManager = LogManager(services: [ConsoleService()])
     container.register(LogManager.self, service: logManager)
     container.register(ABTestManager.self, service: ABTestManager(service: MockABTestService(onboardingCommunityTest: true)))
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return OnboardingIntroView(
-        viewModel: OnboardingIntroViewModel(interactor: CoreInteractor(container: container)),
-        onNavigate: { _ in }
-    )
-    .environment(container)
-    .environment(logManager)
+    return coreBuilder.onboardingIntroView(onNavigate: { _ in })
+        .previewEnvironment()
+        .environment(logManager)
 }

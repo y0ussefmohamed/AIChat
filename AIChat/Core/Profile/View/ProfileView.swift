@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ProfileView: View {
-    @Environment(DependencyContainer.self) private var container
+    @Environment(CoreBuilder.self) private var coreBuilder
     @State var viewModel: ProfileViewModel
 
     var body: some View {
@@ -78,7 +78,7 @@ struct ProfileView: View {
                 }
             }
             .navigationDestination(for: String.self) { avatarId in
-                ChatView(viewModel: ChatViewModel(interactor: CoreInteractor(container: container), avatarId: avatarId))
+                coreBuilder.chatView(avatarId: avatarId)
             }
         }
         .showCustomAlert(alert: $viewModel.alert)
@@ -90,16 +90,14 @@ struct ProfileView: View {
                 await viewModel.loadData()
             }
         }, content: {
-            SettingsView(viewModel: SettingsViewModel(interactor: CoreInteractor(container: container)))
+            coreBuilder.settingsView()
         })
         .fullScreenCover(isPresented: $viewModel.showCreateAvatarView, onDismiss: {
             Task {
                 await viewModel.loadData()
             }
         }, content: {
-            CreateAvatarView(
-                viewModel: CreateAvatarViewModel(interactor: CoreInteractor(container: container))
-            )
+            coreBuilder.createAvatarView()
         })
     }
 
@@ -143,11 +141,10 @@ struct ProfileView: View {
 }
 
 #Preview {
-    NavigationStack {
-        ProfileView(
-            viewModel: ProfileViewModel(interactor: CoreInteractor(container: DevPreview.shared.container))
-        )
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container))
+    return NavigationStack {
+        coreBuilder.profileView()
     }
-    .previewContainerEnvironment()
     .previewEnvironment()
+    .environment(coreBuilder)
 }

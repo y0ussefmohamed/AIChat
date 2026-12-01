@@ -14,7 +14,7 @@ import SwiftUI
 /// Each row uses a `ViewBuilder` wrapper to fetch these models and own its loading state and tasks.
 
 struct UserChatsView: View {
-    @Environment(DependencyContainer.self) private var container
+    @Environment(CoreBuilder.self) private var coreBuilder
     @State var viewModel: UserChatsViewModel
 
     @Binding var selectedTab: AppTap
@@ -41,7 +41,7 @@ struct UserChatsView: View {
                 await viewModel.loadData()
             }
             .navigationDestination(for: String.self) { avatarId in
-                ChatView(viewModel: ChatViewModel(interactor: CoreInteractor(container: container), avatarId: avatarId))
+                coreBuilder.chatView(avatarId: avatarId)
             }
         }
     }
@@ -157,9 +157,8 @@ struct UserChatsView: View {
         Section {
             ForEach(viewModel.chats) { chat in
                 /// use a ViewBuilder wrapper when the view of the for loop depends on its items (the chat item in our case)
-                ChatRowCellViewBuilder(
-                    viewModel: ChatRowCellViewModel(
-                        interactor: CoreInteractor(container: container),
+                coreBuilder.chatRowCellView(
+                    delegate: ChatRowCellViewDelegate(
                         chatId: chat.id,
                         avatarId: chat.avatarId
                     )
@@ -192,11 +191,10 @@ struct UserChatsView: View {
     container.register(ChatManager.self, service: chatManager)
     container.register(AvatarManager.self, service: avatarManager)
 
-    return UserChatsView(
-        viewModel: UserChatsViewModel(interactor: CoreInteractor(container: container)),
-        selectedTab: .constant(.chats)
-    )
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
+
+    return coreBuilder.userChatsView(selectedTab: .constant(.chats))
         .previewEnvironment()
-        .environment(container)
+        .environment(coreBuilder)
         .environment(logManager)
 }

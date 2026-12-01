@@ -150,16 +150,11 @@ struct LinkProviderView: View {
     container.register(LogManager.self, service: logManager)
     container.register(AuthManager.self, service: AuthManager(service: MockAuthService(user: nil)))
     container.register(UserManager.self, service: UserManager(services: MockUserServicesContainer(user: nil)))
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return LinkProviderView(
-        viewModel: LinkProviderViewModel(
-            interactor: CoreInteractor(container: container),
-            usageOption: .createAccount
-        )
-    )
-    .previewEnvironment()
-    .environment(container)
-    .environment(logManager)
+    return coreBuilder.createAccountView()
+        .previewEnvironment()
+        .environment(logManager)
 }
 
 #Preview("Sign In") {
@@ -168,14 +163,9 @@ struct LinkProviderView: View {
     container.register(LogManager.self, service: logManager)
     container.register(AuthManager.self, service: AuthManager(service: MockAuthService(user: .mock())))
     container.register(UserManager.self, service: UserManager(services: MockUserServicesContainer(user: .mock)))
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return LinkProviderView(
-        viewModel: LinkProviderViewModel(
-            interactor: CoreInteractor(container: container),
-            usageOption: .signIn
-        )
-    )
-    .previewEnvironment()
-    .environment(container)
-    .environment(logManager)
+    return coreBuilder.signInView(onDidSignIn: nil)
+        .previewEnvironment()
+        .environment(logManager)
 }

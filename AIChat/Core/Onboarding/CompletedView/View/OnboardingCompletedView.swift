@@ -44,11 +44,9 @@ struct OnboardingCompletedView: View {
     let logManager = LogManager(services: [ConsoleService()])
     container.register(LogManager.self, service: logManager)
     container.register(UserManager.self, service: UserManager(services: MockUserServicesContainer(user: .mock)))
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return OnboardingCompletedView(
-        viewModel: OnboardingCompletedViewModel(interactor: CoreInteractor(container: container))
-    )
-    .previewEnvironment()
-    .environment(container)
-    .environment(logManager)
+    return coreBuilder.onboardingCompletedView()
+        .previewEnvironment()
+        .environment(logManager)
 }

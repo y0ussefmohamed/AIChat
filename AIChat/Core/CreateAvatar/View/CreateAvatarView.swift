@@ -164,10 +164,9 @@ struct CreateAvatarView: View {
 }
 
 #Preview {
-    NavigationStack {
-        CreateAvatarView(
-            viewModel: CreateAvatarViewModel(interactor: CoreInteractor(container: DevPreview.shared.container))
-        )
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container))
+    return NavigationStack {
+        coreBuilder.createAvatarView()
     }
     .previewEnvironment()
 }

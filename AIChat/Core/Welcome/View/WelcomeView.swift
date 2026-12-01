@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct WelcomeView: View {
-    @Environment(DependencyContainer.self) private var container
     @Environment(CoreBuilder.self) private var coreBuilder
     @State var viewModel: WelcomeViewModel
 
@@ -36,36 +35,16 @@ struct WelcomeView: View {
                     /// 1: pass a function that holds destination from this view
                     /// 2: put the destination from this view to next view in the viewmodel
                     /// 3: call current viewModel with this destination to add to stack
-                    OnboardingIntroView(
-                        viewModel: OnboardingIntroViewModel(
-                            interactor: CoreInteractor(container: container)
-                        ),
-                        onNavigate: viewModel.addToNavPathStack
-                    )
+                    coreBuilder.onboardingIntroView(onNavigate: viewModel.addToNavPathStack)
 
                 case .colorView:
-                    OnboardingColorView(
-                        viewModel: OnboardingColorViewModel(
-                            interactor: CoreInteractor(container: container)
-                        ),
-                        onNavigate: viewModel.addToNavPathStack
-                    )
+                    coreBuilder.onboardingColorView(onNavigate: viewModel.addToNavPathStack)
 
                 case .communityView:
-                    OnboardingCommunityView(
-                        viewModel: OnboardingCommunityViewModel(
-                            interactor: CoreInteractor(container: container)
-                        ),
-                        onNavigate: viewModel.addToNavPathStack
-                    )
+                    coreBuilder.onboardingCommunityView(onNavigate: viewModel.addToNavPathStack)
 
                 case .completedView(let selectedColor):
-                    OnboardingCompletedView(
-                        viewModel: OnboardingCompletedViewModel(
-                            interactor: CoreInteractor(container: container),
-                            selectedColor: selectedColor
-                        )
-                    )
+                    coreBuilder.onboardingCompletedView(selectedColor: selectedColor)
                 }
             }
         }
@@ -143,7 +122,10 @@ extension WelcomeView {
     let container = DevPreview.shared.container
     let logManager = LogManager(services: [ConsoleService()])
     container.register(LogManager.self, service: logManager)
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return WelcomeView(viewModel: WelcomeViewModel(interactor: CoreInteractor(container: container)))
+    return coreBuilder.welcomeView()
         .previewEnvironment()
+        .environment(coreBuilder)
+        .environment(logManager)
 }

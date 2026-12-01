@@ -9,7 +9,7 @@ import SwiftUI
 import SwiftfulUtilities
 
 struct AppView: View {
-    @Environment(DependencyContainer.self) private var container
+    @Environment(CoreBuilder.self) private var coreBuilder
     @State var viewModel: AppViewModel
 
     var body: some View {
@@ -29,10 +29,10 @@ struct AppView: View {
             AppViewBuilder(
                 showTabBar: viewModel.showTabBar,
                 tabbarView: {
-                    TabBarView()
+                    coreBuilder.tabBarView()
                 },
                 onboardingView: {
-                    WelcomeView(viewModel: WelcomeViewModel(interactor: CoreInteractor(container: container)))
+                    coreBuilder.welcomeView()
             })
             .screenAppearAnalytics(viewName: "AppView")
             .task {
@@ -56,29 +56,19 @@ struct AppView: View {
 #Preview("Tabbar") {
     let container = DevPreview.shared.container
     container.register(AppState.self, service: AppState(showTabBar: true))
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return AppView(
-        viewModel: AppViewModel(
-            interactor: CoreInteractor(
-                container: container
-            )
-        )
-    )
-    .previewEnvironment()
-    .environment(container)
+    return coreBuilder.appView()
+        .previewEnvironment()
+        .environment(coreBuilder)
 }
 
 #Preview("Onboarding") {
     let container = DevPreview.shared.container
     container.register(AppState.self, service: AppState(showTabBar: false))
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return AppView(
-        viewModel: AppViewModel(
-            interactor: CoreInteractor(
-                container: container
-            )
-        )
-    )
-    .previewEnvironment()
-    .environment(container)
+    return coreBuilder.appView()
+        .previewEnvironment()
+        .environment(coreBuilder)
 }

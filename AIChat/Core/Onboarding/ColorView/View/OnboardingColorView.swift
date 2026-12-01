@@ -88,12 +88,9 @@ extension OnboardingColorView {
     let container = DevPreview.shared.container
     let logManager = LogManager(services: [ConsoleService()])
     container.register(LogManager.self, service: logManager)
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return OnboardingColorView(
-        viewModel: OnboardingColorViewModel(interactor: CoreInteractor(container: container)),
-        onNavigate: { _ in }
-    )
-    .previewEnvironment()
-    .environment(container)
-    .environment(logManager)
+    return coreBuilder.onboardingColorView(onNavigate: { _ in })
+        .previewEnvironment()
+        .environment(logManager)
 }

@@ -348,47 +348,47 @@ private func makeChatPreviewContainer(delay: Double = 0, messages: [ChatMessage]
 
 #Preview("Chat - Default") {
     let container = makeChatPreviewContainer()
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
     return NavigationStack {
-        ChatView(viewModel: ChatViewModel(interactor: CoreInteractor(container: container), avatarId: Avatar.mock.avatarId))
+        coreBuilder.chatView(avatarId: Avatar.mock.avatarId)
     }
     .previewEnvironment()
-    .environment(container)
 }
 
 #Preview("Chat - Dark Mode") {
     let container = makeChatPreviewContainer()
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
     return NavigationStack {
-        ChatView(viewModel: ChatViewModel(interactor: CoreInteractor(container: container), avatarId: Avatar.mock.avatarId))
+        coreBuilder.chatView(avatarId: Avatar.mock.avatarId)
     }
     .previewEnvironment()
-    .environment(container)
     .preferredColorScheme(.dark)
 }
 
 #Preview("Chat - Large Text") {
     let container = makeChatPreviewContainer()
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
     return NavigationStack {
-        ChatView(viewModel: ChatViewModel(interactor: CoreInteractor(container: container), avatarId: Avatar.mock.avatarId))
+        coreBuilder.chatView(avatarId: Avatar.mock.avatarId)
     }
     .previewEnvironment()
-    .environment(container)
     .environment(\.dynamicTypeSize, .accessibility2)
 }
 
 #Preview("Chat - Loading State") {
     let container = makeChatPreviewContainer(delay: 2)
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
     return NavigationStack {
-        ChatView(viewModel: ChatViewModel(interactor: CoreInteractor(container: container), avatarId: Avatar.mock.avatarId))
+        coreBuilder.chatView(avatarId: Avatar.mock.avatarId)
     }
     .previewEnvironment()
-    .environment(container)
 }
 
 #Preview("Chat - Long Conversation") {
     let container = makeChatPreviewContainer(messages: ChatMessage.previewLongConversation())
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
     return NavigationStack {
-        ChatView(viewModel: ChatViewModel(interactor: CoreInteractor(container: container), avatarId: Avatar.mock.avatarId))
+        coreBuilder.chatView(avatarId: Avatar.mock.avatarId)
     }
     .previewEnvironment()
-    .environment(container)
 }

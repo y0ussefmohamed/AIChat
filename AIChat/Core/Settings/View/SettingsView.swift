@@ -9,7 +9,6 @@ import SwiftUI
 import SwiftfulUtilities
 
 struct SettingsView: View {
-    @Environment(DependencyContainer.self) private var container
     @Environment(CoreBuilder.self) private var coreBuilder
     @Environment(\.dismiss) private var dismiss
     @State var viewModel: SettingsViewModel
@@ -209,26 +208,29 @@ private func makeSettingsPreviewContainer(auth: UserAuthInfo?, user: UserModel?)
 
 #Preview("No Auth") {
     let container = makeSettingsPreviewContainer(auth: nil, user: nil)
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return SettingsView(viewModel: SettingsViewModel(interactor: CoreInteractor(container: container)))
+    return coreBuilder.settingsView()
         .previewEnvironment()
-        .environment(container)
+        .environment(coreBuilder)
 }
 
 #Preview("Anonymous") {
     let auth = UserAuthInfo.mock(isAnonymous: true)
     let container = makeSettingsPreviewContainer(auth: auth, user: UserModel(auth: auth, creationVersion: nil))
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return SettingsView(viewModel: SettingsViewModel(interactor: CoreInteractor(container: container)))
+    return coreBuilder.settingsView()
         .previewEnvironment()
-        .environment(container)
+        .environment(coreBuilder)
 }
 
 #Preview("Not Anonymous") {
     let auth = UserAuthInfo.mock(isAnonymous: false)
     let container = makeSettingsPreviewContainer(auth: auth, user: UserModel(auth: auth, creationVersion: nil))
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return SettingsView(viewModel: SettingsViewModel(interactor: CoreInteractor(container: container)))
+    return coreBuilder.settingsView()
         .previewEnvironment()
-        .environment(container)
+        .environment(coreBuilder)
 }

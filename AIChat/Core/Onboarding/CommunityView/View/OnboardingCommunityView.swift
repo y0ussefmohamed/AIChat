@@ -124,12 +124,9 @@ private struct CommunityIcon: View {
     let container = DevPreview.shared.container
     let logManager = LogManager(services: [ConsoleService()])
     container.register(LogManager.self, service: logManager)
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return OnboardingCommunityView(
-        viewModel: OnboardingCommunityViewModel(interactor: CoreInteractor(container: container)),
-        onNavigate: { _ in }
-    )
-    .previewEnvironment()
-    .environment(container)
-    .environment(logManager)
+    return coreBuilder.onboardingCommunityView(onNavigate: { _ in })
+        .previewEnvironment()
+        .environment(logManager)
 }

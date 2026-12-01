@@ -7,18 +7,21 @@
 
 import SwiftUI
 
-struct CategoryListView: View {
-    @State var viewModel: CategoryListViewModel
-
+struct CategoryListViewDelegate {
     var category: CharacterOption?
     var categoryImageName: String = Constants.randomImage
-    @Binding var navPathStack: [NavigationPathOption]
+    var navPathStack: Binding<[NavigationPathOption]> = .constant([])
+}
+
+struct CategoryListView: View {
+    @State var viewModel: CategoryListViewModel
+    var delegate: CategoryListViewDelegate
 
     var body: some View {
         List {
             CategoryCellView(
-                title: category?.pluralRawValue.capitalized,
-                imageName: categoryImageName,
+                title: delegate.category?.pluralRawValue.capitalized,
+                imageName: delegate.categoryImageName,
                 font: .largeTitle,
                 cornerRadius: 0
             )
@@ -44,14 +47,14 @@ struct CategoryListView: View {
                             imageName: avatar.profileImageName
                         )
                         .styledButton(.highlighted) {
-                            viewModel.onRowTap(avatar.avatarId, navPathStack: &navPathStack)
+                            viewModel.onRowTap(avatar.avatarId, navPathStack: &delegate.navPathStack.wrappedValue)
                         }
                         .accessibilityIdentifier(AccessibilityID.Category.avatar(avatar.avatarId))
                         .removeListRowFormatting()
                     }
                 } else {
                     ContentUnavailableView(
-                        "No \(category?.pluralRawValue.capitalized ?? "Avatars") Found",
+                        "No \(delegate.category?.pluralRawValue.capitalized ?? "Avatars") Found",
                         systemImage: "person.fill.xmark",
                         description: Text("There are no avatars in this category yet. Check back later!")
                     )
@@ -63,7 +66,7 @@ struct CategoryListView: View {
         }
         .accessibilityIdentifier(AccessibilityID.Category.list)
         .task {
-            await viewModel.loadCategoryAvatars(category: category)
+            await viewModel.loadCategoryAvatars(category: delegate.category)
         }
         .screenAppearAnalytics(viewName: "CategoryListView")
         .showCustomAlert(alert: $viewModel.alert)
@@ -75,16 +78,28 @@ struct CategoryListView: View {
 #Preview("Has Data") {
     let container = DevPreview.shared.container
     container.register(AvatarManager.self, service: AvatarManager(services: MockAvatarServices(remote: MockAvatarService(delay: 2))))
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return CategoryListView(viewModel: CategoryListViewModel(interactor: CoreInteractor(container: container)), category: .man, navPathStack: .constant([]))
-        .previewEnvironment()
+    return coreBuilder.categoryListView(
+        delegate: CategoryListViewDelegate(
+            category: .man,
+            navPathStack: .constant([])
+        )
+    )
+    .previewEnvironment()
 }
 
 
 #Preview("No Data") {
     let container = DevPreview.shared.container
     container.register(AvatarManager.self, service: AvatarManager(services: MockAvatarServices(remote: MockAvatarService(avatars: [], delay: 1))))
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return CategoryListView(viewModel: CategoryListViewModel(interactor: CoreInteractor(container: container)), category: .woman, navPathStack: .constant([]))
-        .previewEnvironment()
+    return coreBuilder.categoryListView(
+        delegate: CategoryListViewDelegate(
+            category: .woman,
+            navPathStack: .constant([])
+        )
+    )
+    .previewEnvironment()
 }

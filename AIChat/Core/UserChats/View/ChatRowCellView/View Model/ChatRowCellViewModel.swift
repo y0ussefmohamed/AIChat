@@ -5,6 +5,11 @@
 
 import Foundation
 
+struct ChatRowCellViewDelegate {
+    var chatId: String
+    var avatarId: String
+}
+
 @Observable
 @MainActor
 class ChatRowCellViewModel {
