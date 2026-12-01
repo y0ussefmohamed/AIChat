@@ -180,4 +180,7 @@ final class DevPreview {
         return container
     }
 
+    var coreBuilder: CoreBuilder {
+        CoreBuilder(interactor: CoreInteractor(container: container))
+    }
 }

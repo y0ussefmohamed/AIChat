@@ -10,6 +10,7 @@ import SwiftfulUtilities
 
 struct SettingsView: View {
     @Environment(DependencyContainer.self) private var container
+    @Environment(CoreBuilder.self) private var coreBuilder
     @Environment(\.dismiss) private var dismiss
     @State var viewModel: SettingsViewModel
     @State private var versionTextWidth: CGFloat = 0
@@ -31,12 +32,7 @@ struct SettingsView: View {
             .screenAppearAnalytics(viewName: "SettingsView")
             .showCustomAlert(alert: $viewModel.showAlert)
             .sheet(isPresented: $viewModel.showCreateAccountView) {
-                LinkProviderView(
-                    viewModel: LinkProviderViewModel(
-                        interactor: CoreInteractor(container: container),
-                        usageOption: .createAccount
-                    )
-                )
+                coreBuilder.createAccountView()
             }
             .showModal(isPresented: $viewModel.showRatingModal) {
                 ratingsModal

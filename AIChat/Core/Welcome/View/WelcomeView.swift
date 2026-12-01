@@ -9,6 +9,7 @@ import SwiftUI
 
 struct WelcomeView: View {
     @Environment(DependencyContainer.self) private var container
+    @Environment(CoreBuilder.self) private var coreBuilder
     @State var viewModel: WelcomeViewModel
 
     var body: some View {
@@ -27,13 +28,7 @@ struct WelcomeView: View {
             }
             .screenAppearAnalytics(viewName: "WelcomeView")
             .sheet(isPresented: $viewModel.showSignInView) {
-                LinkProviderView(
-                    viewModel: LinkProviderViewModel(
-                        interactor: CoreInteractor(container: container),
-                        usageOption: .signIn
-                    ),
-                    onDidSignIn: handleDidSignIn
-                )
+                coreBuilder.signInView(onDidSignIn: handleDidSignIn)
             }
             .navigationDestination(for: NavigationOnboardingPathOption.self) { route in
                 switch route {
@@ -150,6 +145,5 @@ extension WelcomeView {
     container.register(LogManager.self, service: logManager)
 
     return WelcomeView(viewModel: WelcomeViewModel(interactor: CoreInteractor(container: container)))
-        .environment(container)
-        .environment(logManager)
+        .previewEnvironment()
 }

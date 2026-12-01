@@ -51,9 +51,10 @@ struct AIChatApp: App {
                     interactor: CoreInteractor(container: delegate.dependencies.container)
                 )
             )
-                .environment(delegate.dependencies.container)
-                .environment(delegate.dependencies.logManager)
-                .environment(\.imageURLOverride, delegate.imageURLOverride)
+            .environment(CoreBuilder(interactor: CoreInteractor(container: delegate.dependencies.container)))
+            .environment(delegate.dependencies.container)
+            .environment(delegate.dependencies.logManager)
+            .environment(\.imageURLOverride, delegate.imageURLOverride)
         }
     }
 }

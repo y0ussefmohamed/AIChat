@@ -5,10 +5,12 @@
 //  Created by Youssef Mohamed on 04/03/2026.
 //
 
+import Foundation
 import SwiftUI
 
 struct ExploreView: View {
     @Environment(DependencyContainer.self) private var container
+    @Environment(CoreBuilder.self) private var coreBuilder
     @State var viewModel: ExploreViewModel
 
     var body: some View {
@@ -59,19 +61,10 @@ struct ExploreView: View {
                 pushNotificationModal
             }
             .sheet(isPresented: $viewModel.showDevSettings) {
-                DevSettingsView(
-                    viewModel: DevSettingsViewModel(
-                        interactor: CoreInteractor(container: container)
-                    )
-                )
+                coreBuilder.devSettingsView()
             }
             .sheet(isPresented: $viewModel.showCreateAccountView) {
-                LinkProviderView(
-                    viewModel: LinkProviderViewModel(
-                        interactor: CoreInteractor(container: container),
-                        usageOption: .createAccount
-                    )
-                )
+                coreBuilder.createAccountView()
             }
             .navigationDestination(for: NavigationPathOption.self) { pathOptionTop in
                 switch pathOptionTop {
@@ -314,7 +307,8 @@ extension ExploreView {
 }
 
 #Preview("Has Data") {
-    ExploreView(viewModel: ExploreViewModel(interactor: CoreInteractor(container: DevPreview.shared.container)))
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container))
+    return coreBuilder.exploreView()
         .previewEnvironment()
 }
 
@@ -326,7 +320,8 @@ extension ExploreView {
     ))
     container.register(ABTestManager.self, service: ABTestManager(service: MockABTestService(createAccountTest: true)))
 
-    return ExploreView(viewModel: ExploreViewModel(interactor: CoreInteractor(container: container)))
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
+    return coreBuilder.exploreView()
         .previewContainerEnvironment()
         .previewEnvironment()
 }
@@ -340,12 +335,9 @@ extension ExploreView {
         )
     )
 
-    return ExploreView(
-        viewModel: ExploreViewModel(
-            interactor: CoreInteractor(container: container)
-        )
-    )
-    .previewEnvironment()
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
+    return coreBuilder.exploreView()
+        .previewEnvironment()
 }
 
 
@@ -353,7 +345,8 @@ extension ExploreView {
     let container = DevPreview.shared.container
     container.register(ABTestManager.self, service: ABTestManager(service: MockABTestService(categoryRowTest: .top)))
 
-    return ExploreView(viewModel: ExploreViewModel(interactor: CoreInteractor(container: container)))
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
+    return coreBuilder.exploreView()
         .previewEnvironment()
 }
 
@@ -361,7 +354,8 @@ extension ExploreView {
     let container = DevPreview.shared.container
     container.register(ABTestManager.self, service: ABTestManager(service: MockABTestService(categoryRowTest: .hidden)))
 
-    return ExploreView(viewModel: ExploreViewModel(interactor: CoreInteractor(container: container)))
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
+    return coreBuilder.exploreView()
         .previewEnvironment()
 }
 
@@ -369,7 +363,8 @@ extension ExploreView {
     let container = DevPreview.shared.container
     container.register(AvatarManager.self, service: AvatarManager(services: MockAvatarServices(remote: MockAvatarService(avatars: [], delay: 3))))
 
-    return ExploreView(viewModel: ExploreViewModel(interactor: CoreInteractor(container: container)))
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
+    return coreBuilder.exploreView()
         .previewEnvironment()
 }
 
@@ -377,6 +372,7 @@ extension ExploreView {
     let container = DevPreview.shared.container
     container.register(AvatarManager.self, service: AvatarManager(services: MockAvatarServices(remote: MockAvatarService(delay: 4))))
 
-    return ExploreView(viewModel: ExploreViewModel(interactor: CoreInteractor(container: container)))
+    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
+    return coreBuilder.exploreView()
         .previewEnvironment()
 }
