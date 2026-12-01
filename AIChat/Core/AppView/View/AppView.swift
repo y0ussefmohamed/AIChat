@@ -9,8 +9,9 @@ import SwiftUI
 import SwiftfulUtilities
 
 struct AppView: View {
-    @Environment(CoreBuilder.self) private var coreBuilder
     @State var viewModel: AppViewModel
+    var tabBarView: () -> AnyView
+    var welcomeView: () -> AnyView
 
     var body: some View {
         RootView(
@@ -29,10 +30,10 @@ struct AppView: View {
             AppViewBuilder(
                 showTabBar: viewModel.showTabBar,
                 tabbarView: {
-                    coreBuilder.tabBarView()
+                    tabBarView()
                 },
                 onboardingView: {
-                    coreBuilder.welcomeView()
+                    welcomeView()
             })
             .screenAppearAnalytics(viewName: "AppView")
             .task {
@@ -60,7 +61,6 @@ struct AppView: View {
 
     return coreBuilder.appView()
         .previewEnvironment()
-        .environment(coreBuilder)
 }
 
 #Preview("Onboarding") {
@@ -70,5 +70,4 @@ struct AppView: View {
 
     return coreBuilder.appView()
         .previewEnvironment()
-        .environment(coreBuilder)
 }

@@ -9,10 +9,10 @@ import SwiftUI
 import SwiftfulUtilities
 
 struct SettingsView: View {
-    @Environment(CoreBuilder.self) private var coreBuilder
     @Environment(\.dismiss) private var dismiss
     @State var viewModel: SettingsViewModel
     @State private var versionTextWidth: CGFloat = 0
+    var createAccountView: () -> AnyView
 
     var body: some View {
         NavigationStack {
@@ -31,7 +31,7 @@ struct SettingsView: View {
             .screenAppearAnalytics(viewName: "SettingsView")
             .showCustomAlert(alert: $viewModel.showAlert)
             .sheet(isPresented: $viewModel.showCreateAccountView) {
-                coreBuilder.createAccountView()
+                createAccountView()
             }
             .showModal(isPresented: $viewModel.showRatingModal) {
                 ratingsModal
@@ -212,7 +212,6 @@ private func makeSettingsPreviewContainer(auth: UserAuthInfo?, user: UserModel?)
 
     return coreBuilder.settingsView()
         .previewEnvironment()
-        .environment(coreBuilder)
 }
 
 #Preview("Anonymous") {
@@ -222,7 +221,6 @@ private func makeSettingsPreviewContainer(auth: UserAuthInfo?, user: UserModel?)
 
     return coreBuilder.settingsView()
         .previewEnvironment()
-        .environment(coreBuilder)
 }
 
 #Preview("Not Anonymous") {
@@ -232,5 +230,4 @@ private func makeSettingsPreviewContainer(auth: UserAuthInfo?, user: UserModel?)
 
     return coreBuilder.settingsView()
         .previewEnvironment()
-        .environment(coreBuilder)
 }

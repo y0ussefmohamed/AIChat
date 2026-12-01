@@ -7,81 +7,122 @@
 
 import Foundation
 import SwiftUI
-import Observation
 
-@Observable
 @MainActor
-class CoreBuilder {
+struct CoreBuilder {
     let interactor: CoreInteractor
-
-    init (interactor: CoreInteractor) {
-        self.interactor = interactor
-    }
 
     func appView() -> some View {
         AppView(
-            viewModel: AppViewModel(interactor: interactor)
+            viewModel: AppViewModel(interactor: interactor),
+            tabBarView: tabBarView,
+            welcomeView: welcomeView
         )
     }
 
-    func tabBarView() -> some View {
-        TabBarView()
+    func tabBarView() -> AnyView {
+        TabBarView(
+            tabs: [
+                TabBarScreen(
+                    tag: .explore,
+                    labelTitle: "Explore",
+                    labelSystemImage: "eyes",
+                    screenView: { _ in exploreView() }
+                ),
+                TabBarScreen(
+                    tag: .chats,
+                    labelTitle: "Chats",
+                    labelSystemImage: "message",
+                    screenView: userChatsView
+                ),
+                TabBarScreen(
+                    tag: .profile,
+                    labelTitle: "Profile",
+                    labelSystemImage: "person.fill",
+                    screenView: { _ in profileView() }
+                )
+            ]
+        )
+        .asAnyView()
     }
 
-    func welcomeView() -> some View {
+    func welcomeView() -> AnyView {
         WelcomeView(
-            viewModel: WelcomeViewModel(interactor: interactor)
+            viewModel: WelcomeViewModel(interactor: interactor),
+            signInView: signInView,
+            onboardingIntroView: onboardingIntroView,
+            onboardingColorView: onboardingColorView,
+            onboardingCommunityView: onboardingCommunityView,
+            onboardingCompletedView: onboardingCompletedView
         )
+        .asAnyView()
     }
 
-    func exploreView() -> some View {
+    func exploreView() -> AnyView {
         ExploreView(
-            viewModel: ExploreViewModel(interactor: interactor)
+            viewModel: ExploreViewModel(interactor: interactor),
+            createAccountView: createAccountView,
+            devSettingsView: devSettingsView,
+            chatView: chatView,
+            categoryListView: categoryListView
         )
+        .asAnyView()
     }
 
-    func categoryListView(delegate: CategoryListViewDelegate) -> some View {
+    func categoryListView(delegate: CategoryListViewDelegate) -> AnyView {
         CategoryListView(
             viewModel: CategoryListViewModel(interactor: interactor),
             delegate: delegate
         )
+        .asAnyView()
     }
 
-    func chatView(avatarId: String) -> some View {
+    func chatView(avatarId: String) -> AnyView {
         ChatView(
             viewModel: ChatViewModel(
                 interactor: interactor,
                 avatarId: avatarId
             )
         )
+        .asAnyView()
     }
 
-    func createAvatarView() -> some View {
+    func createAvatarView() -> AnyView {
         CreateAvatarView(
             viewModel: CreateAvatarViewModel(interactor: interactor)
         )
+        .asAnyView()
     }
 
-    func profileView() -> some View {
+    func profileView() -> AnyView {
         ProfileView(
-            viewModel: ProfileViewModel(interactor: interactor)
+            viewModel: ProfileViewModel(interactor: interactor),
+            chatView: chatView,
+            settingsView: settingsView,
+            createAvatarView: createAvatarView
         )
+        .asAnyView()
     }
 
-    func settingsView() -> some View {
+    func settingsView() -> AnyView {
         SettingsView(
-            viewModel: SettingsViewModel(interactor: interactor)
+            viewModel: SettingsViewModel(interactor: interactor),
+            createAccountView: createAccountView
         )
+        .asAnyView()
     }
 
-    func userChatsView(selectedTab: Binding<AppTap>) -> some View {
+    func userChatsView(selectedTab: Binding<AppTap>) -> AnyView {
         UserChatsView(
             viewModel: UserChatsViewModel(interactor: interactor),
-            selectedTab: selectedTab
+            selectedTab: selectedTab,
+            chatView: chatView,
+            chatRowCellView: chatRowCellView
         )
+        .asAnyView()
     }
 
-    func chatRowCellView(delegate: ChatRowCellViewDelegate) -> some View {
+    func chatRowCellView(delegate: ChatRowCellViewDelegate) -> AnyView {
         ChatRowCellViewBuilder(
             viewModel: ChatRowCellViewModel(
                 interactor: interactor,
@@ -89,18 +130,20 @@ class CoreBuilder {
                 avatarId: delegate.avatarId
             )
         )
+        .asAnyView()
     }
 
-    func createAccountView() -> some View {
+    func createAccountView() -> AnyView {
         LinkProviderView(
             viewModel: LinkProviderViewModel(
                 interactor: interactor,
                 usageOption: .createAccount
             )
         )
+        .asAnyView()
     }
 
-    func signInView(onDidSignIn: ((Bool) -> Void)?) -> some View {
+    func signInView(onDidSignIn: ((Bool) -> Void)?) -> AnyView {
         LinkProviderView(
             viewModel: LinkProviderViewModel(
                 interactor: interactor,
@@ -108,41 +151,47 @@ class CoreBuilder {
             ),
             onDidSignIn: onDidSignIn
         )
+        .asAnyView()
     }
 
-    func devSettingsView() -> some View {
+    func devSettingsView() -> AnyView {
         DevSettingsView(
             viewModel: DevSettingsViewModel(interactor: interactor)
         )
+        .asAnyView()
     }
 
-    func onboardingIntroView(onNavigate: @escaping (NavigationOnboardingPathOption) -> Void) -> some View {
+    func onboardingIntroView(onNavigate: @escaping (NavigationOnboardingPathOption) -> Void) -> AnyView {
         OnboardingIntroView(
             viewModel: OnboardingIntroViewModel(interactor: interactor),
             onNavigate: onNavigate
         )
+        .asAnyView()
     }
 
-    func onboardingCommunityView(onNavigate: @escaping (NavigationOnboardingPathOption) -> Void) -> some View {
+    func onboardingCommunityView(onNavigate: @escaping (NavigationOnboardingPathOption) -> Void) -> AnyView {
         OnboardingCommunityView(
             viewModel: OnboardingCommunityViewModel(interactor: interactor),
             onNavigate: onNavigate
         )
+        .asAnyView()
     }
 
-    func onboardingColorView(onNavigate: @escaping (NavigationOnboardingPathOption) -> Void) -> some View {
+    func onboardingColorView(onNavigate: @escaping (NavigationOnboardingPathOption) -> Void) -> AnyView {
         OnboardingColorView(
             viewModel: OnboardingColorViewModel(interactor: interactor),
             onNavigate: onNavigate
         )
+        .asAnyView()
     }
 
-    func onboardingCompletedView(selectedColor: Color = .accentColor) -> some View {
+    func onboardingCompletedView(selectedColor: Color = .accentColor) -> AnyView {
         OnboardingCompletedView(
             viewModel: OnboardingCompletedViewModel(
                 interactor: interactor,
                 selectedColor: selectedColor
             )
         )
+        .asAnyView()
     }
 }

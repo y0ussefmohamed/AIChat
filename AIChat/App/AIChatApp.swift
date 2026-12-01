@@ -51,7 +51,6 @@ struct AIChatApp: App {
     var body: some Scene {
         WindowGroup {
             delegate.coreBuilder.appView()
-                .environment(delegate.coreBuilder)
                 .environment(delegate.dependencies.logManager)
                 .environment(\.imageURLOverride, delegate.imageURLOverride)
         }

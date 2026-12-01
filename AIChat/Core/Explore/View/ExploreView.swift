@@ -9,8 +9,11 @@ import Foundation
 import SwiftUI
 
 struct ExploreView: View {
-    @Environment(CoreBuilder.self) private var coreBuilder
     @State var viewModel: ExploreViewModel
+    var createAccountView: () -> AnyView
+    var devSettingsView: () -> AnyView
+    var chatView: (String) -> AnyView
+    var categoryListView: (CategoryListViewDelegate) -> AnyView
 
     var body: some View {
         NavigationStack(path: $viewModel.navPathStack) {
@@ -60,18 +63,18 @@ struct ExploreView: View {
                 pushNotificationModal
             }
             .sheet(isPresented: $viewModel.showDevSettings) {
-                coreBuilder.devSettingsView()
+                devSettingsView()
             }
             .sheet(isPresented: $viewModel.showCreateAccountView) {
-                coreBuilder.createAccountView()
+                createAccountView()
             }
             .navigationDestination(for: NavigationPathOption.self) { pathOptionTop in
                 switch pathOptionTop {
                 case .chat(let avatarId):
-                    coreBuilder.chatView(avatarId: avatarId)
+                    chatView(avatarId)
                 case .category(let category, let imageName):
-                    coreBuilder.categoryListView(
-                        delegate: CategoryListViewDelegate(
+                    categoryListView(
+                        CategoryListViewDelegate(
                             category: category,
                             categoryImageName: imageName,
                             navPathStack: $viewModel.navPathStack

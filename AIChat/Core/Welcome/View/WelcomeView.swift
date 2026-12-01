@@ -8,8 +8,12 @@
 import SwiftUI
 
 struct WelcomeView: View {
-    @Environment(CoreBuilder.self) private var coreBuilder
     @State var viewModel: WelcomeViewModel
+    var signInView: (((Bool) -> Void)?) -> AnyView
+    var onboardingIntroView: (@escaping (NavigationOnboardingPathOption) -> Void) -> AnyView
+    var onboardingColorView: (@escaping (NavigationOnboardingPathOption) -> Void) -> AnyView
+    var onboardingCommunityView: (@escaping (NavigationOnboardingPathOption) -> Void) -> AnyView
+    var onboardingCompletedView: (Color) -> AnyView
 
     var body: some View {
         NavigationStack(path: $viewModel.navPathStack) {
@@ -27,7 +31,7 @@ struct WelcomeView: View {
             }
             .screenAppearAnalytics(viewName: "WelcomeView")
             .sheet(isPresented: $viewModel.showSignInView) {
-                coreBuilder.signInView(onDidSignIn: handleDidSignIn)
+                signInView(handleDidSignIn)
             }
             .navigationDestination(for: NavigationOnboardingPathOption.self) { route in
                 switch route {
@@ -35,16 +39,16 @@ struct WelcomeView: View {
                     /// 1: pass a function that holds destination from this view
                     /// 2: put the destination from this view to next view in the viewmodel
                     /// 3: call current viewModel with this destination to add to stack
-                    coreBuilder.onboardingIntroView(onNavigate: viewModel.addToNavPathStack)
+                    onboardingIntroView(viewModel.addToNavPathStack)
 
                 case .colorView:
-                    coreBuilder.onboardingColorView(onNavigate: viewModel.addToNavPathStack)
+                    onboardingColorView(viewModel.addToNavPathStack)
 
                 case .communityView:
-                    coreBuilder.onboardingCommunityView(onNavigate: viewModel.addToNavPathStack)
+                    onboardingCommunityView(viewModel.addToNavPathStack)
 
                 case .completedView(let selectedColor):
-                    coreBuilder.onboardingCompletedView(selectedColor: selectedColor)
+                    onboardingCompletedView(selectedColor)
                 }
             }
         }
@@ -126,6 +130,5 @@ extension WelcomeView {
 
     return coreBuilder.welcomeView()
         .previewEnvironment()
-        .environment(coreBuilder)
         .environment(logManager)
 }
