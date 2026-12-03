@@ -8,9 +8,18 @@
 import SwiftUI
 
 @MainActor
+protocol CreateAvatarRouter {
+    func dismissScreen()
+    func showAlert(alert: AnyAppAlert)
+}
+extension CoreRouter: CreateAvatarRouter { }
+
+@MainActor
 @Observable
 class CreateAvatarViewModel {
     private let interactor: CreateAvatarInteractor
+    private let router: CreateAvatarRouter
+    private let onDidCreateAvatar: (() -> Void)?
 
     private(set) var isGeneratingImage: Bool?
     private(set) var generatedImage: UIImage?
@@ -21,15 +30,16 @@ class CreateAvatarViewModel {
     var characterOption: CharacterOption = .default
     var characterAction: CharacterAction = .default
     var characterLocation: CharacterLocation = .default
-    var alert: AnyAppAlert?
 
-    init(interactor: CreateAvatarInteractor) {
+    init(interactor: CreateAvatarInteractor, router: CreateAvatarRouter, onDidCreateAvatar: (() -> Void)?) {
         self.interactor = interactor
+        self.router = router
+        self.onDidCreateAvatar = onDidCreateAvatar
     }
 
-    func onBackButtonPressed(onDismiss: () -> Void) {
+    func onBackButtonPressed() {
         interactor.trackEvent(event: CreateAvatarViewEvent.backButtonPressed)
-        onDismiss()
+        router.dismissScreen()
     }
 
     func onGenerateImagePressed() {
@@ -54,7 +64,7 @@ class CreateAvatarViewModel {
         }
     }
 
-    func onSaveButtonPressed(onDismiss: @escaping () -> Void) {
+    func onSaveButtonPressed() {
         guard let generatedImage else { return }
         isSavingAvatar = true
 
@@ -62,7 +72,7 @@ class CreateAvatarViewModel {
             defer { isSavingAvatar = false }
 
             if avatarName.count < 2 {
-                alert = AnyAppAlert(title: "Name your avatar", subtitle: "Please enter a name for your avatar.")
+                router.showAlert(alert: AnyAppAlert(title: "Name your avatar", subtitle: "Please enter a name for your avatar."))
                 return
             }
 
@@ -81,10 +91,11 @@ class CreateAvatarViewModel {
                 try await interactor.createAvatar(avatar: avatar, image: generatedImage)
                 interactor.trackEvent(event: CreateAvatarViewEvent.saveAvatarSuccess(avatar: avatar))
 
-                onDismiss()
+                onDidCreateAvatar?()
+                router.dismissScreen()
             } catch {
                 interactor.trackEvent(event: CreateAvatarViewEvent.saveAvatarFail(error: error))
-                alert = AnyAppAlert(error: error)
+                router.showAlert(alert: AnyAppAlert(error: error))
             }
         }
     }

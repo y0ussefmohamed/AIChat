@@ -31,6 +31,10 @@ struct CoreRouter {
 
     // MARK: Segues
 
+    func dismissScreen() {
+        router.dismissScreen()
+    }
+
     func showCategoryListView(delegate: CategoryListViewDelegate) {
         router.showScreen(segueOption: .push) { router in
             coreBuilder.categoryListView(router: router, delegate: delegate)
@@ -38,32 +42,38 @@ struct CoreRouter {
     }
 
     func showChatView(avatarId: String) {
-        router.showScreen(segueOption: .push) { _ in
-            coreBuilder.chatView(avatarId: avatarId)
+        router.showScreen(segueOption: .push) { router in
+            coreBuilder.chatView(router: router, avatarId: avatarId)
         }
     }
 
     func showSignInSheet(onDidSignIn: ((Bool) -> Void)?) {
-        router.showScreen(segueOption: .sheet) { _ in
-            coreBuilder.signInView(onDidSignIn: onDidSignIn)
+        router.showScreen(segueOption: .sheet) { router in
+            coreBuilder.signInView(router: router, onDidSignIn: onDidSignIn)
         }
     }
 
     func showDevSettings() {
-        router.showScreen(segueOption: .sheet) { _ in
-            coreBuilder.devSettingsView()
+        router.showScreen(segueOption: .sheet) { router in
+            coreBuilder.devSettingsView(router: router)
+        }
+    }
+
+    func showSettingsView() {
+        router.showScreen(segueOption: .sheet) { router in
+            coreBuilder.settingsView(router: router)
         }
     }
 
     func showCreateAccountView() {
-        router.showScreen(segueOption: .sheet) { _ in
-            coreBuilder.createAccountView()
+        router.showScreen(segueOption: .sheet) { router in
+            coreBuilder.createAccountView(router: router)
         }
     }
 
-    func showCreateAvatarView() {
-        router.showScreen(segueOption: .fullScreenCover) { _ in
-            coreBuilder.createAvatarView()
+    func showCreateAvatarView(onDidCreateAvatar: (() -> Void)? = nil) {
+        router.showScreen(segueOption: .fullScreenCover) { router in
+            coreBuilder.createAvatarView(router: router, onDidCreateAvatar: onDidCreateAvatar)
         }
     }
 
@@ -112,10 +122,52 @@ struct CoreRouter {
         }
     }
 
+    func showProfileModal(avatar: Avatar) {
+        router.showModal {
+            ProfileModalView(
+                imageName: avatar.profileImageName,
+                title: avatar.name,
+                subtitle: avatar.characterDescription,
+                onXMarkPressed: router.dismissModal
+            )
+        }
+    }
+
+    func showRatingModal(onYesPressed: @escaping () -> Void) {
+        router.showModal {
+            CustomModalView(
+                title: "Are you enjoying AIChat?",
+                subtitle: "We'd love to hear your feedback",
+                primaryButtonTitle: "YES!",
+                primaryButtonAction: {
+                    router.dismissModal()
+                    onYesPressed()
+                },
+                secondaryButtonTitle: "Not Yet",
+                secondaryButtonAction: {
+                    router.dismissModal()
+                },
+                accessibilityIdentifier: AccessibilityID.Modal.rating
+            )
+        }
+    }
+
+    func dismissModal() {
+        router.dismissModal()
+    }
 
     // MARK: Alerts
+
     func showAlert(alert: AnyAppAlert) {
         router.showAlert(.alert, title: alert.title, subtitle: alert.subtitle, buttons: alert.buttons)
+    }
+
+    func showDialog(dialog: AnyAppAlert) {
+        router.showAlert(.confirmationDialog, title: dialog.title, subtitle: dialog.subtitle, buttons: dialog.buttons)
+    }
+
+    func dismissAlert() {
+        router.dismissAlert()
     }
 }
 
@@ -154,13 +206,23 @@ struct CoreBuilder {
                     tag: .chats,
                     labelTitle: "Chats",
                     labelSystemImage: "message",
-                    screenView: userChatsView
+                    screenView: { selectedTab in
+                        CoreRouterView { router in
+                            userChatsView(router: router, selectedTab: selectedTab)
+                        }
+                        .asAnyView()
+                    }
                 ),
                 TabBarScreen(
                     tag: .profile,
                     labelTitle: "Profile",
                     labelSystemImage: "person.fill",
-                    screenView: { _ in profileView() }
+                    screenView: { _ in
+                        CoreRouterView { router in
+                            profileView(router: router)
+                        }
+                        .asAnyView()
+                    }
                 )
             ]
         )
@@ -202,46 +264,64 @@ struct CoreBuilder {
         .asAnyView()
     }
 
-    func chatView(avatarId: String) -> AnyView {
+    func chatView(router: Router, avatarId: String) -> AnyView {
         ChatView(
             viewModel: ChatViewModel(
                 interactor: interactor,
+                router: CoreRouter(router: router, coreBuilder: self),
                 avatarId: avatarId
             )
         )
         .asAnyView()
     }
 
-    func createAvatarView() -> AnyView {
+    func createAvatarView(router: Router, onDidCreateAvatar: (() -> Void)? = nil) -> AnyView {
         CreateAvatarView(
-            viewModel: CreateAvatarViewModel(interactor: interactor)
+            viewModel: CreateAvatarViewModel(
+                interactor: interactor,
+                router: CoreRouter(router: router, coreBuilder: self),
+                onDidCreateAvatar: onDidCreateAvatar
+            )
         )
         .asAnyView()
     }
 
-    func profileView() -> AnyView {
+    func profileView(router: Router) -> AnyView {
         ProfileView(
-            viewModel: ProfileViewModel(interactor: interactor),
-            chatView: chatView,
-            settingsView: settingsView,
-            createAvatarView: createAvatarView
+            viewModel: ProfileViewModel(
+                interactor: interactor,
+                router: CoreRouter(
+                    router: router,
+                    coreBuilder: self
+                )
+            )
         )
         .asAnyView()
     }
 
-    func settingsView() -> AnyView {
+    func settingsView(router: Router) -> AnyView {
         SettingsView(
-            viewModel: SettingsViewModel(interactor: interactor),
-            createAccountView: createAccountView
+            viewModel: SettingsViewModel(
+                interactor: interactor,
+                router: CoreRouter(
+                    router: router,
+                    coreBuilder: self
+                )
+            )
         )
         .asAnyView()
     }
 
-    func userChatsView(selectedTab: Binding<AppTap>) -> AnyView {
+    func userChatsView(router: Router, selectedTab: Binding<AppTap>) -> AnyView {
         UserChatsView(
-            viewModel: UserChatsViewModel(interactor: interactor),
+            viewModel: UserChatsViewModel(
+                interactor: interactor,
+                router: CoreRouter(
+                    router: router,
+                    coreBuilder: self
+                )
+            ),
             selectedTab: selectedTab,
-            chatView: chatView,
             chatRowCellView: chatRowCellView
         )
         .asAnyView()
@@ -258,30 +338,44 @@ struct CoreBuilder {
         .asAnyView()
     }
 
-    func createAccountView() -> AnyView {
+    func createAccountView(router: Router) -> AnyView {
         LinkProviderView(
             viewModel: LinkProviderViewModel(
                 interactor: interactor,
+                router: CoreRouter(
+                    router: router,
+                    coreBuilder: self
+                ),
                 usageOption: .createAccount
             )
         )
         .asAnyView()
     }
 
-    func signInView(onDidSignIn: ((Bool) -> Void)?) -> AnyView {
+    func signInView(router: Router, onDidSignIn: ((Bool) -> Void)?) -> AnyView {
         LinkProviderView(
             viewModel: LinkProviderViewModel(
                 interactor: interactor,
-                usageOption: .signIn
-            ),
-            onDidSignIn: onDidSignIn
+                router: CoreRouter(
+                    router: router,
+                    coreBuilder: self
+                ),
+                usageOption: .signIn,
+                onDidSignIn: onDidSignIn
+            )
         )
         .asAnyView()
     }
 
-    func devSettingsView() -> AnyView {
+    func devSettingsView(router: Router) -> AnyView {
         DevSettingsView(
-            viewModel: DevSettingsViewModel(interactor: interactor)
+            viewModel: DevSettingsViewModel(
+                interactor: interactor,
+                router: CoreRouter(
+                    router: router,
+                    coreBuilder: self
+                )
+            )
         )
         .asAnyView()
     }

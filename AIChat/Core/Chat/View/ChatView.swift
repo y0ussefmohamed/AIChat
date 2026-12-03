@@ -7,13 +7,10 @@
 import SwiftUI
 
 struct ChatView: View {
-    @Environment(\.dismiss) private var dismiss
     @State var viewModel: ChatViewModel
 
     var body: some View {
         VStack(spacing: 0) {
-            confirmationDialogSheet
-
             if viewModel.isLoading {
                 loadingView
             } else {
@@ -43,14 +40,6 @@ struct ChatView: View {
             }
         }
         .screenAppearAnalytics(viewName: "ChatView")
-        .showCustomAlert(alert: $viewModel.alert)
-        .showModal(
-            isPresented: $viewModel.showProfileModal) {
-                if let avatar = viewModel.avatar {
-                    profileModal(avatar: avatar)
-                }
-            }
-
         .task {
             await viewModel.loadData()
         }
@@ -121,22 +110,6 @@ struct ChatView: View {
                 .fill(Color.gray.opacity(0.3))
                 .frame(width: width, height: height)
         }
-    }
-
-    private var confirmationDialogSheet: some View {
-        Color.clear
-            .frame(width: 0, height: 0)
-            .confirmationDialog("What would you like to do?", isPresented: $viewModel.showConfirmationDialog, titleVisibility: .visible) {
-                Button("Report User/Chat", role: .destructive) {
-                    viewModel.onReportChatPressed()
-                }
-                .disabled(viewModel.chat == nil)
-
-                Button("Delete Chat", role: .destructive) {
-                    viewModel.onDeleteChatPressed(onDismiss: { dismiss() })
-                }
-                .disabled(viewModel.isSendingMessage)
-            }
     }
 
     private var scrollViewSection: some View {
@@ -304,15 +277,6 @@ struct ChatView: View {
         .padding(.trailing, 75)
         .id("typingIndicator")
     }
-
-    private func profileModal(avatar: Avatar) -> some View {
-        ProfileModalView(
-            imageName: avatar.profileImageName,
-            title: avatar.name,
-            subtitle: avatar.characterDescription,
-            onXMarkPressed: viewModel.onXMarkPressed
-        )
-    }
 }
 
 // MARK: - Previews
@@ -349,8 +313,8 @@ private func makeChatPreviewContainer(delay: Double = 0, messages: [ChatMessage]
 #Preview("Chat - Default") {
     let container = makeChatPreviewContainer()
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return NavigationStack {
-        coreBuilder.chatView(avatarId: Avatar.mock.avatarId)
+    return CoreRouterView { router in
+        coreBuilder.chatView(router: router, avatarId: Avatar.mock.avatarId)
     }
     .previewEnvironment()
 }
@@ -358,8 +322,8 @@ private func makeChatPreviewContainer(delay: Double = 0, messages: [ChatMessage]
 #Preview("Chat - Dark Mode") {
     let container = makeChatPreviewContainer()
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return NavigationStack {
-        coreBuilder.chatView(avatarId: Avatar.mock.avatarId)
+    return CoreRouterView { router in
+        coreBuilder.chatView(router: router, avatarId: Avatar.mock.avatarId)
     }
     .previewEnvironment()
     .preferredColorScheme(.dark)
@@ -368,8 +332,8 @@ private func makeChatPreviewContainer(delay: Double = 0, messages: [ChatMessage]
 #Preview("Chat - Large Text") {
     let container = makeChatPreviewContainer()
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return NavigationStack {
-        coreBuilder.chatView(avatarId: Avatar.mock.avatarId)
+    return CoreRouterView { router in
+        coreBuilder.chatView(router: router, avatarId: Avatar.mock.avatarId)
     }
     .previewEnvironment()
     .environment(\.dynamicTypeSize, .accessibility2)
@@ -378,8 +342,8 @@ private func makeChatPreviewContainer(delay: Double = 0, messages: [ChatMessage]
 #Preview("Chat - Loading State") {
     let container = makeChatPreviewContainer(delay: 2)
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return NavigationStack {
-        coreBuilder.chatView(avatarId: Avatar.mock.avatarId)
+    return CoreRouterView { router in
+        coreBuilder.chatView(router: router, avatarId: Avatar.mock.avatarId)
     }
     .previewEnvironment()
 }
@@ -387,8 +351,8 @@ private func makeChatPreviewContainer(delay: Double = 0, messages: [ChatMessage]
 #Preview("Chat - Long Conversation") {
     let container = makeChatPreviewContainer(messages: ChatMessage.previewLongConversation())
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return NavigationStack {
-        coreBuilder.chatView(avatarId: Avatar.mock.avatarId)
+    return CoreRouterView { router in
+        coreBuilder.chatView(router: router, avatarId: Avatar.mock.avatarId)
     }
     .previewEnvironment()
 }

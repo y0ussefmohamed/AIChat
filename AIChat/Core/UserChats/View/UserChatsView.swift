@@ -16,33 +16,27 @@ import SwiftUI
 struct UserChatsView: View {
     @State var viewModel: UserChatsViewModel
     @Binding var selectedTab: AppTap
-    var chatView: (String) -> AnyView
     var chatRowCellView: (ChatRowCellViewDelegate) -> AnyView
 
     var body: some View {
-        NavigationStack(path: $viewModel.navPathStack) {
-            List {
-                if viewModel.isLoading {
-                    loadingView
-                } else if viewModel.chats.isEmpty {
-                    emptyChatsView
-                } else {
-                    if !viewModel.recentAvatars.isEmpty {
-                        recentsSection
-                    }
-
-                    chatsSection
+        List {
+            if viewModel.isLoading {
+                loadingView
+            } else if viewModel.chats.isEmpty {
+                emptyChatsView
+            } else {
+                if !viewModel.recentAvatars.isEmpty {
+                    recentsSection
                 }
+
+                chatsSection
             }
-            .accessibilityIdentifier(AccessibilityID.Chats.list)
-            .screenAppearAnalytics(viewName: "UserChatsView")
-            .navigationTitle("Chats")
-            .task {
-                await viewModel.loadData()
-            }
-            .navigationDestination(for: String.self) { avatarId in
-                chatView(avatarId)
-            }
+        }
+        .accessibilityIdentifier(AccessibilityID.Chats.list)
+        .screenAppearAnalytics(viewName: "UserChatsView")
+        .navigationTitle("Chats")
+        .task {
+            await viewModel.loadData()
         }
     }
 
@@ -193,7 +187,9 @@ struct UserChatsView: View {
 
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return coreBuilder.userChatsView(selectedTab: .constant(.chats))
-        .previewEnvironment()
-        .environment(logManager)
+    return CoreRouterView { router in
+        coreBuilder.userChatsView(router: router, selectedTab: .constant(.chats))
+    }
+    .previewEnvironment()
+    .environment(logManager)
 }

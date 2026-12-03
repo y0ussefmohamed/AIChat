@@ -9,17 +9,25 @@ import SwiftUI
 import SwiftfulUtilities
 
 @MainActor
+protocol DevSettingsRouter {
+    func dismissScreen()
+    func showAlert(alert: AnyAppAlert)
+}
+extension CoreRouter: DevSettingsRouter { }
+
+@MainActor
 @Observable
 class DevSettingsViewModel {
     private let interactor: DevSettingsInteractor
+    private let router: DevSettingsRouter
 
     var createAccountTest: Bool = false
     var onboardingCommunityTest: Bool = false
     var categoryRowTest: CategoryRowTestOption = .default
-    var alert: AnyAppAlert?
 
-    init (interactor: DevSettingsInteractor) {
+    init (interactor: DevSettingsInteractor, router: DevSettingsRouter) {
         self.interactor = interactor
+        self.router = router
     }
 
     var canOverrideTests: Bool {
@@ -58,7 +66,7 @@ class DevSettingsViewModel {
             try interactor.override(updatedTests: tests)
         } catch {
             loadActiveTests()
-            alert = AnyAppAlert(error: error)
+            router.showAlert(alert: AnyAppAlert(error: error))
         }
     }
 
@@ -74,7 +82,7 @@ class DevSettingsViewModel {
             try interactor.override(updatedTests: tests)
         } catch {
             loadActiveTests()
-            alert = AnyAppAlert(error: error)
+            router.showAlert(alert: AnyAppAlert(error: error))
         }
     }
 
@@ -90,13 +98,13 @@ class DevSettingsViewModel {
             try interactor.override(updatedTests: tests)
         } catch {
             loadActiveTests()
-            alert = AnyAppAlert(error: error)
+            router.showAlert(alert: AnyAppAlert(error: error))
         }
     }
 
-    func onCloseButtonPressed(onDismiss dismiss: @escaping () -> Void) {
+    func onCloseButtonPressed() {
         interactor.trackEvent(event: DevSettingsViewEvent.closeButtonPressed)
-        dismiss()
+        router.dismissScreen()
     }
 }
 

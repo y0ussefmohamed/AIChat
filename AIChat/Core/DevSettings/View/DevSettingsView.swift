@@ -9,85 +9,79 @@ import SwiftUI
 import SwiftfulUtilities
 
 struct DevSettingsView: View {
-    @Environment(\.dismiss) private var dismiss
     @State var viewModel: DevSettingsViewModel
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    Toggle("CreateAccountTest", isOn: $viewModel.createAccountTest)
-                        .accessibilityIdentifier(AccessibilityID.DeveloperSettings.createAccount)
-                        .onChange(of: viewModel.createAccountTest) { _, newValue in
-                            viewModel.updateCreateAccountTest(to: newValue)
-                        }
-
-                    Toggle("OnboardingCommunityTest", isOn: $viewModel.onboardingCommunityTest)
-                        .accessibilityIdentifier(AccessibilityID.DeveloperSettings.community)
-                        .onChange(of: viewModel.onboardingCommunityTest) { _, newValue in
-                            viewModel.updateOnboardingCommunityTest(to: newValue)
-                        }
-
-                    Picker("CategoryRowTest", selection: $viewModel.categoryRowTest) {
-                        ForEach(CategoryRowTestOption.allCases, id: \.self) { option in
-                            Text(option.rawValue.capitalized)
-                                .accessibilityIdentifier(AccessibilityID.DeveloperSettings.categoryOption(option.rawValue))
-                                .tag(option)
-                        }
+        List {
+            Section {
+                Toggle("CreateAccountTest", isOn: $viewModel.createAccountTest)
+                    .accessibilityIdentifier(AccessibilityID.DeveloperSettings.createAccount)
+                    .onChange(of: viewModel.createAccountTest) { _, newValue in
+                        viewModel.updateCreateAccountTest(to: newValue)
                     }
-                    .accessibilityIdentifier(AccessibilityID.DeveloperSettings.categoryRow)
-                    .accessibilityValue(viewModel.categoryRowTest.rawValue)
-                    .onChange(of: viewModel.categoryRowTest) { _, newValue in
-                        viewModel.updateCategoryRowTest(to: newValue)
+
+                Toggle("OnboardingCommunityTest", isOn: $viewModel.onboardingCommunityTest)
+                    .accessibilityIdentifier(AccessibilityID.DeveloperSettings.community)
+                    .onChange(of: viewModel.onboardingCommunityTest) { _, newValue in
+                        viewModel.updateOnboardingCommunityTest(to: newValue)
                     }
-                } header: {
-                    Text("AB Test Section")
+
+                Picker("CategoryRowTest", selection: $viewModel.categoryRowTest) {
+                    ForEach(CategoryRowTestOption.allCases, id: \.self) { option in
+                        Text(option.rawValue.capitalized)
+                            .accessibilityIdentifier(AccessibilityID.DeveloperSettings.categoryOption(option.rawValue))
+                            .tag(option)
+                    }
                 }
-                .disabled(!viewModel.canOverrideTests)
-
-                Section {
-                    ForEach(viewModel.authInfo, id: \.key) { item in
-                        itemRow(item: item)
-                    }
-                } header: {
-                    Text("Auth Info")
+                .accessibilityIdentifier(AccessibilityID.DeveloperSettings.categoryRow)
+                .accessibilityValue(viewModel.categoryRowTest.rawValue)
+                .onChange(of: viewModel.categoryRowTest) { _, newValue in
+                    viewModel.updateCategoryRowTest(to: newValue)
                 }
-
-                Section {
-                    ForEach(viewModel.currentUserInfo, id: \.key) { item in
-                        itemRow(item: item)
-                    }
-                } header: {
-                    Text("Current User Info")
-                }
-
-                Section {
-                    ForEach(viewModel.deviceInfo, id: \.key) { item in
-                        itemRow(item: item)
-                    }
-                } header: {
-                    Text("Device Info")
-                }
+            } header: {
+                Text("AB Test Section")
             }
-            .accessibilityIdentifier(AccessibilityID.DeveloperSettings.list)
-            .screenAppearAnalytics(viewName: "DevSettingsView")
-            .navigationTitle("Dev Settings")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Image(systemName: "xmark")
-                        .styledButton {
-                            viewModel.onCloseButtonPressed {
-                                dismiss()
-                            }
-                        }
-                        .accessibilityLabel("Close developer settings")
-                        .accessibilityIdentifier(AccessibilityID.DeveloperSettings.close)
+            .disabled(!viewModel.canOverrideTests)
+
+            Section {
+                ForEach(viewModel.authInfo, id: \.key) { item in
+                    itemRow(item: item)
                 }
+            } header: {
+                Text("Auth Info")
             }
-            .onFirstAppear {
-                viewModel.loadActiveTests()
+
+            Section {
+                ForEach(viewModel.currentUserInfo, id: \.key) { item in
+                    itemRow(item: item)
+                }
+            } header: {
+                Text("Current User Info")
             }
-            .showCustomAlert(alert: $viewModel.alert)
+
+            Section {
+                ForEach(viewModel.deviceInfo, id: \.key) { item in
+                    itemRow(item: item)
+                }
+            } header: {
+                Text("Device Info")
+            }
+        }
+        .accessibilityIdentifier(AccessibilityID.DeveloperSettings.list)
+        .screenAppearAnalytics(viewName: "DevSettingsView")
+        .navigationTitle("Dev Settings")
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Image(systemName: "xmark")
+                    .styledButton {
+                        viewModel.onCloseButtonPressed()
+                    }
+                    .accessibilityLabel("Close developer settings")
+                    .accessibilityIdentifier(AccessibilityID.DeveloperSettings.close)
+            }
+        }
+        .onFirstAppear {
+            viewModel.loadActiveTests()
         }
     }
 }
@@ -115,6 +109,9 @@ private extension DevSettingsView {
 
 #Preview {
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container))
-    return coreBuilder.devSettingsView()
-        .previewEnvironment()
+
+    return CoreRouterView { router in
+        coreBuilder.devSettingsView(router: router)
+    }
+    .previewEnvironment()
 }

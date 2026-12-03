@@ -8,32 +8,28 @@
 import SwiftUI
 
 struct CreateAvatarView: View {
-    @Environment(\.dismiss) private var dismiss
     @State var viewModel: CreateAvatarViewModel
 
     var body: some View {
-        NavigationStack {
-            List {
-                nameSection
+        List {
+            nameSection
 
-                attributesSection
+            attributesSection
 
-                imageSection
+            imageSection
 
-                saveButton
+            saveButton
+        }
+        .accessibilityIdentifier(AccessibilityID.CreateAvatar.list)
+        .onAppear {
+            viewModel.resetForm()
+        }
+        .screenAppearAnalytics(viewName: "CreateAvatarView")
+        .navigationTitle("Create Avatar")
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                backButton
             }
-            .accessibilityIdentifier(AccessibilityID.CreateAvatar.list)
-            .onAppear {
-                viewModel.resetForm()
-            }
-            .screenAppearAnalytics(viewName: "CreateAvatarView")
-            .navigationTitle("Create Avatar")
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    backButton
-                }
-            }
-            .showCustomAlert(alert: $viewModel.alert)
         }
     }
 
@@ -42,9 +38,7 @@ struct CreateAvatarView: View {
             .foregroundStyle(.accent)
             .fontWeight(.semibold)
             .styledButton(.plain) {
-                viewModel.onBackButtonPressed(onDismiss: {
-                    dismiss()
-                })
+                viewModel.onBackButtonPressed()
             }
             .accessibilityLabel("Close avatar creation")
             .accessibilityIdentifier(AccessibilityID.CreateAvatar.close)
@@ -53,9 +47,7 @@ struct CreateAvatarView: View {
     private var saveButton: some View {
         AsyncCallToActionButton(title: "Save", buttonColor: .accent, conditionToLoad: $viewModel.isSavingAvatar) {
             if !viewModel.avatarName.isEmpty && viewModel.generatedImage != nil {
-                viewModel.onSaveButtonPressed(onDismiss: {
-                    dismiss()
-                })
+                viewModel.onSaveButtonPressed()
             }
         }
         .accessibilityIdentifier(AccessibilityID.CreateAvatar.save)
@@ -165,8 +157,8 @@ struct CreateAvatarView: View {
 
 #Preview {
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container))
-    return NavigationStack {
-        coreBuilder.createAvatarView()
+    return CoreRouterView { router in
+        coreBuilder.createAvatarView(router: router)
     }
     .previewEnvironment()
 }

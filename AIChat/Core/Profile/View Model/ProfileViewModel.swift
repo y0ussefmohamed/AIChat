@@ -9,22 +9,29 @@ import Foundation
 import SwiftUI
 
 @MainActor
+protocol ProfileRouter {
+    func showSettingsView()
+    func showCreateAvatarView(onDidCreateAvatar: (() -> Void)?)
+    func showChatView(avatarId: String)
+    func showAlert(alert: AnyAppAlert)
+}
+extension CoreRouter: ProfileRouter {}
+
+@MainActor
 @Observable
 class ProfileViewModel {
     /// the view model depends on this interactor, which only has the functions needed by this view model instead of several manager classes
     private let interactor: ProfileInteractor
+    private let router: ProfileRouter
 
     private(set) var currentUser: UserModel?
     private(set) var currentUserAvatars: [Avatar] = []
 
     var isLoading: Bool = false
-    var showSettingsView: Bool = false
-    var showCreateAvatarView: Bool = false
-    var alert: AnyAppAlert?
-    var navPathStack: [String] = []
 
-    init(interactor: ProfileInteractor) {
+    init(interactor: ProfileInteractor, router: ProfileRouter) {
         self.interactor = interactor
+        self.router = router
     }
 
     func loadData() async {
@@ -38,7 +45,7 @@ class ProfileViewModel {
                 interactor.trackEvent(event: ProfileViewEvent.loadAvatarsSuccess(count: currentUserAvatars.count))
             } catch {
                 interactor.trackEvent(event: ProfileViewEvent.loadAvatarsFail(error: error))
-                alert = AnyAppAlert(error: error)
+                router.showAlert(alert: AnyAppAlert(error: error))
             }
         }
         isLoading = false
@@ -46,17 +53,21 @@ class ProfileViewModel {
 
     func onSettingsButtonPressed() {
         interactor.trackEvent(event: ProfileViewEvent.settingsButtonPressed)
-        showSettingsView = true
+        router.showSettingsView()
     }
 
     func onNewAvatarButtonPressed() {
         interactor.trackEvent(event: ProfileViewEvent.newAvatarButtonPressed)
-        showCreateAvatarView = true
+        router.showCreateAvatarView { [weak self] in
+            Task {
+                await self?.loadData()
+            }
+        }
     }
 
     func onAvatarPressed(avatar: Avatar) {
         interactor.trackEvent(event: ProfileViewEvent.avatarPressed(avatar: avatar))
-        navPathStack.append(avatar.avatarId)
+        router.showChatView(avatarId: avatar.avatarId)
     }
 
     func onDeleteAvatar(indexSet: IndexSet) {
@@ -72,7 +83,7 @@ class ProfileViewModel {
                 interactor.trackEvent(event: ProfileViewEvent.deleteAvatarSuccess(avatar: avatarToDelete))
             } catch {
                 interactor.trackEvent(event: ProfileViewEvent.deleteAvatarFail(error: error))
-                alert = AnyAppAlert(error: error)
+                router.showAlert(alert: AnyAppAlert(error: error))
             }
         }
     }

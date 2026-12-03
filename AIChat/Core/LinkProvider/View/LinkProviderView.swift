@@ -9,73 +9,66 @@ import SwiftUI
 import AuthenticationServices
 
 struct LinkProviderView: View {
-    @Environment(\.dismiss) private var dismiss
     @State var viewModel: LinkProviderViewModel
 
-    var onDidSignIn: ((_ isNewUser: Bool) -> Void)?
-
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 24) {
-                viewHeader
-                textFields
+        VStack(spacing: 24) {
+            viewHeader
+            textFields
 
-                Text(viewModel.usageOption.ctaButtonTitle)
-                    .callToActionButton()
-                    .styledButton(.pressable) {
-                        viewModel.signingActionMethod(onDidSignIn: handleDidSignIn)
-                    }
-                    .accessibilityIdentifier(AccessibilityID.Account.submit)
-
-                HStack {
-                    VStack {
-                        Divider()
-                    }
-                    Text("OR")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    VStack {
-                        Divider()
-                    }
-                }
-                .padding(.vertical, 8)
-
-                SignInWithAppleButton(viewModel.usageOptionAppleLabel) { _ in
-                    // No logic requested
-                } onCompletion: { _ in
-                    // No logic requested
-                }
+            Text(viewModel.usageOption.ctaButtonTitle)
+                .callToActionButton()
                 .styledButton(.pressable) {
-                    viewModel.onSignInApple(onDidSignIn: handleDidSignIn)
+                    viewModel.signingActionMethod()
                 }
-                .signInWithAppleButtonStyle(.black)
-                .frame(height: 50)
-                .cornerRadius(10)
-                .accessibilityIdentifier(AccessibilityID.Account.apple)
+                .accessibilityIdentifier(AccessibilityID.Account.submit)
 
-                Spacer()
-
-                HStack(spacing: 4) {
-                    Text(viewModel.usageOption == .createAccount ? "Already have an account?" : "Don't have an account?")
-                        .foregroundStyle(.secondary)
-
-                    Text(viewModel.usageOption == .createAccount ? "Log In" : "Create Account")
-                        .underline()
-                        .fontWeight(.bold)
-                        .styledButton(.plain) {
-                            withAnimation(.default) {
-                                viewModel.onSwitchModePressed()
-                            }
-                        }
-                        .accessibilityIdentifier(AccessibilityID.Account.switchMode)
+            HStack {
+                VStack {
+                    Divider()
                 }
-                .font(.footnote)
-
+                Text("OR")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                VStack {
+                    Divider()
+                }
             }
-            .screenAppearAnalytics(viewName: "LinkProviderView")
-            .showCustomAlert(alert: $viewModel.showAlert)
-            .padding(24)
+            .padding(.vertical, 8)
+
+            SignInWithAppleButton(viewModel.usageOptionAppleLabel) { _ in
+                // No logic requested
+            } onCompletion: { _ in
+                // No logic requested
+            }
+            .styledButton(.pressable) {
+                viewModel.onSignInApple()
+            }
+            .signInWithAppleButtonStyle(.black)
+            .frame(height: 50)
+            .cornerRadius(10)
+            .accessibilityIdentifier(AccessibilityID.Account.apple)
+
+            Spacer()
+
+            HStack(spacing: 4) {
+                Text(viewModel.usageOption == .createAccount ? "Already have an account?" : "Don't have an account?")
+                    .foregroundStyle(.secondary)
+
+                Text(viewModel.usageOption == .createAccount ? "Log In" : "Create Account")
+                    .underline()
+                    .fontWeight(.bold)
+                    .styledButton(.plain) {
+                        withAnimation(.default) {
+                            viewModel.onSwitchModePressed()
+                        }
+                    }
+                    .accessibilityIdentifier(AccessibilityID.Account.switchMode)
+            }
+            .font(.footnote)
         }
+        .screenAppearAnalytics(viewName: "LinkProviderView")
+        .padding(24)
     }
 
     private var viewHeader: some View {
@@ -137,11 +130,6 @@ struct LinkProviderView: View {
         .background(Color(.systemGray6))
         .cornerRadius(10)
     }
-
-    private func handleDidSignIn(isNewUser: Bool) {
-        onDidSignIn?(isNewUser)
-        dismiss()
-    }
 }
 
 #Preview("Create Account") {
@@ -152,9 +140,11 @@ struct LinkProviderView: View {
     container.register(UserManager.self, service: UserManager(services: MockUserServicesContainer(user: nil)))
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return coreBuilder.createAccountView()
-        .previewEnvironment()
-        .environment(logManager)
+    return CoreRouterView { router in
+        coreBuilder.createAccountView(router: router)
+    }
+    .previewEnvironment()
+    .environment(logManager)
 }
 
 #Preview("Sign In") {
@@ -165,7 +155,9 @@ struct LinkProviderView: View {
     container.register(UserManager.self, service: UserManager(services: MockUserServicesContainer(user: .mock)))
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return coreBuilder.signInView(onDidSignIn: nil)
-        .previewEnvironment()
-        .environment(logManager)
+    return CoreRouterView { router in
+        coreBuilder.signInView(router: router, onDidSignIn: nil)
+    }
+    .previewEnvironment()
+    .environment(logManager)
 }

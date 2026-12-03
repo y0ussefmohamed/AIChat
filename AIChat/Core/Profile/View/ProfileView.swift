@@ -9,98 +9,75 @@ import SwiftUI
 
 struct ProfileView: View {
     @State var viewModel: ProfileViewModel
-    var chatView: (String) -> AnyView
-    var settingsView: () -> AnyView
-    var createAvatarView: () -> AnyView
 
     var body: some View {
-        NavigationStack(path: $viewModel.navPathStack) {
-            List {
-                Section {
-                    Circle()
-                        .fill(viewModel.currentUser?.profileColor ?? .accent)
-                        .frame(width: 100, height: 100)
-                        .frame(maxWidth: .infinity)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("Profile color")
-                        .accessibilityValue(viewModel.currentUser?.profileColorHex ?? "Accent")
-                        .accessibilityIdentifier(AccessibilityID.Profile.color)
-                }
-                .removeListRowFormatting()
+        List {
+            Section {
+                Circle()
+                    .fill(viewModel.currentUser?.profileColor ?? .accent)
+                    .frame(width: 100, height: 100)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Profile color")
+                    .accessibilityValue(viewModel.currentUser?.profileColorHex ?? "Accent")
+                    .accessibilityIdentifier(AccessibilityID.Profile.color)
+            }
+            .removeListRowFormatting()
 
-                Section {
-                    if viewModel.currentUserAvatars.isEmpty {
-                        if viewModel.isLoading {
-                            ProgressView()
-                                .removeListRowFormatting()
-                                .frame(maxWidth: .infinity)
-                        } else {
-                            emptyAvatarsView
-                                .removeListRowFormatting()
-                                .padding(.vertical, 10)
-                                .frame(maxWidth: .infinity)
-                        }
+            Section {
+                if viewModel.currentUserAvatars.isEmpty {
+                    if viewModel.isLoading {
+                        ProgressView()
+                            .removeListRowFormatting()
+                            .frame(maxWidth: .infinity)
                     } else {
-                        ForEach(viewModel.currentUserAvatars, id: \.self) { avatar in
-                            CustomListCellView(
-                                avatarName: avatar.name,
-                                avatarDescription: nil,
-                                imageName: avatar.profileImageName
-                            )
-                            .styledButton(.pressable) {
-                                viewModel.onAvatarPressed(avatar: avatar)
-                            }
-                            .accessibilityIdentifier(AccessibilityID.Profile.avatar(avatar.avatarId))
+                        emptyAvatarsView
+                            .removeListRowFormatting()
+                            .padding(.vertical, 10)
+                            .frame(maxWidth: .infinity)
+                    }
+                } else {
+                    ForEach(viewModel.currentUserAvatars, id: \.self) { avatar in
+                        CustomListCellView(
+                            avatarName: avatar.name,
+                            avatarDescription: nil,
+                            imageName: avatar.profileImageName
+                        )
+                        .styledButton(.pressable) {
+                            viewModel.onAvatarPressed(avatar: avatar)
                         }
-                        .onDelete(perform: viewModel.onDeleteAvatar)
-                        .removeListRowFormatting()
+                        .accessibilityIdentifier(AccessibilityID.Profile.avatar(avatar.avatarId))
                     }
-                } header: {
-                    HStack {
-                        Text("My Avatars")
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                    .onDelete(perform: viewModel.onDeleteAvatar)
+                    .removeListRowFormatting()
+                }
+            } header: {
+                HStack {
+                    Text("My Avatars")
+                        .frame(maxWidth: .infinity, alignment: .leading)
 
-                        Image(systemName: "plus.circle.fill")
-                            .font(.title2)
-                            .foregroundStyle(.accent)
-                            .tappableBackground()
-                            .styledButton(action: viewModel.onNewAvatarButtonPressed)
-                            .accessibilityLabel("Create avatar")
-                            .accessibilityIdentifier(AccessibilityID.Profile.createAvatar)
-                    }
-                    .padding(.horizontal, 8)
+                    Image(systemName: "plus.circle.fill")
+                        .font(.title2)
+                        .foregroundStyle(.accent)
+                        .tappableBackground()
+                        .styledButton(action: viewModel.onNewAvatarButtonPressed)
+                        .accessibilityLabel("Create avatar")
+                        .accessibilityIdentifier(AccessibilityID.Profile.createAvatar)
                 }
-            }
-            .accessibilityIdentifier(AccessibilityID.Profile.list)
-            .screenAppearAnalytics(viewName: "ProfileView")
-            .navigationTitle("Profile")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    settingsButton
-                }
-            }
-            .navigationDestination(for: String.self) { avatarId in
-                chatView(avatarId)
+                .padding(.horizontal, 8)
             }
         }
-        .showCustomAlert(alert: $viewModel.alert)
+        .accessibilityIdentifier(AccessibilityID.Profile.list)
+        .screenAppearAnalytics(viewName: "ProfileView")
+        .navigationTitle("Profile")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                settingsButton
+            }
+        }
         .task {
             await viewModel.loadData()
         }
-        .sheet(isPresented: $viewModel.showSettingsView, onDismiss: {
-            Task {
-                await viewModel.loadData()
-            }
-        }, content: {
-            settingsView()
-        })
-        .fullScreenCover(isPresented: $viewModel.showCreateAvatarView, onDismiss: {
-            Task {
-                await viewModel.loadData()
-            }
-        }, content: {
-            createAvatarView()
-        })
     }
 
     private var settingsButton: some View {
@@ -144,8 +121,9 @@ struct ProfileView: View {
 
 #Preview {
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container))
-    return NavigationStack {
-        coreBuilder.profileView()
+    
+    return CoreRouterView { router in
+        coreBuilder.profileView(router: router)
     }
     .previewEnvironment()
 }

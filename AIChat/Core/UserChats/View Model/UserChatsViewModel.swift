@@ -6,22 +6,28 @@
 import Foundation
 
 @MainActor
+protocol UserChatsRouter {
+    func showChatView(avatarId: String)
+}
+extension CoreRouter: UserChatsRouter { }
+
+@MainActor
 @Observable
 class UserChatsViewModel {
     private let interactor: UserChatsInteractor
+    private let router: UserChatsRouter
 
     private(set) var chats: [Chat] = []
     private(set) var recentAvatars: [Avatar] = []
     private(set) var isLoading: Bool = true
 
-    var navPathStack: [String] = []
-
     var currentUserId: String? {
         interactor.currentUser?.userId
     }
 
-    init(interactor: UserChatsInteractor) {
+    init(interactor: UserChatsInteractor, router: UserChatsRouter) {
         self.interactor = interactor
+        self.router = router
     }
 
     func loadData() async {
@@ -55,12 +61,12 @@ class UserChatsViewModel {
 
     func onRowTap(for chat: Chat) {
         interactor.trackEvent(event: UserChatsViewEvent.chatRowPressed(chat: chat))
-        navPathStack.append(chat.avatarId)
+        router.showChatView(avatarId: chat.avatarId)
     }
 
     func onRecentsAvatarTap(avatarId: String) {
         interactor.trackEvent(event: UserChatsViewEvent.recentAvatarPressed(avatarId: avatarId))
-        navPathStack.append(avatarId)
+        router.showChatView(avatarId: avatarId)
     }
 
     func onExploreAvatarsPressed() {

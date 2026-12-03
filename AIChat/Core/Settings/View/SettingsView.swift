@@ -9,58 +9,23 @@ import SwiftUI
 import SwiftfulUtilities
 
 struct SettingsView: View {
-    @Environment(\.dismiss) private var dismiss
     @State var viewModel: SettingsViewModel
     @State private var versionTextWidth: CGFloat = 0
-    var createAccountView: () -> AnyView
 
     var body: some View {
-        NavigationStack {
-            List {
-                accountSection
+        List {
+            accountSection
 
-                purchasesSection
+            purchasesSection
 
-                applicationSection
+            applicationSection
 
-                aboutSection
-                    .offset(y: -5)
-            }
-            .accessibilityIdentifier(AccessibilityID.Settings.list)
-            .navigationTitle("Settings")
-            .screenAppearAnalytics(viewName: "SettingsView")
-            .showCustomAlert(alert: $viewModel.showAlert)
-            .sheet(isPresented: $viewModel.showCreateAccountView) {
-                createAccountView()
-            }
-            .showModal(isPresented: $viewModel.showRatingModal) {
-                ratingsModal
-            }
+            aboutSection
+                .offset(y: -5)
         }
-        .alert("Delete Account?", isPresented: $viewModel.showDeleteAccountConfirmation) {
-            Button("Delete", role: .destructive) {
-                viewModel.onDeleteAccountConfirmed(onDismiss: dismissScreen)
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Are you sure you want to delete your account?")
-        }
-    }
-
-    private var ratingsModal: some View {
-        CustomModalView(
-            title: "Are you enjoying AIChat?",
-            subtitle: "We'd love to hear your feedback",
-            primaryButtonTitle: "YES!",
-            primaryButtonAction: {
-                viewModel.onRatingButtonPressed()
-            },
-            secondaryButtonTitle: "Not Yet",
-            secondaryButtonAction: {
-                viewModel.showRatingModal = false
-            },
-            accessibilityIdentifier: AccessibilityID.Modal.rating
-        )
+        .accessibilityIdentifier(AccessibilityID.Settings.list)
+        .navigationTitle("Settings")
+        .screenAppearAnalytics(viewName: "SettingsView")
     }
 
     private var accountSection: some View {
@@ -75,7 +40,7 @@ struct SettingsView: View {
                 } else {
                     Text("Sign out")
                         .styledButton(.plain) {
-                            viewModel.onSignOutPressed(onDismiss: dismissScreen)
+                            viewModel.onSignOutPressed()
                         }
                         .accessibilityIdentifier(AccessibilityID.Settings.signOut)
                 }
@@ -122,7 +87,7 @@ struct SettingsView: View {
             Text("Enjoy AIChat?")
                 .foregroundStyle(LinearGradient(colors: [.orange, .yellow], startPoint: .top, endPoint: .bottom))
                 .styledButton(.plain) {
-                    viewModel.showRatingModal = true
+                    viewModel.onRatingsRowPressed()
                 }
                 .accessibilityIdentifier(AccessibilityID.Settings.rating)
 
@@ -190,14 +155,6 @@ struct SettingsView: View {
     }
 }
 
-private extension SettingsView {
-    func dismissScreen() async {
-        dismiss()
-        try? await Task.sleep(for: .seconds(0.25))
-        viewModel.updateAppState(showTabBar: false)
-    }
-}
-
 private func makeSettingsPreviewContainer(auth: UserAuthInfo?, user: UserModel?) -> DependencyContainer {
     let container = DevPreview.shared.container
     container.register(LogManager.self, service: LogManager(services: [ConsoleService()]))
@@ -210,8 +167,10 @@ private func makeSettingsPreviewContainer(auth: UserAuthInfo?, user: UserModel?)
     let container = makeSettingsPreviewContainer(auth: nil, user: nil)
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return coreBuilder.settingsView()
-        .previewEnvironment()
+    return CoreRouterView { router in
+        coreBuilder.settingsView(router: router)
+    }
+    .previewEnvironment()
 }
 
 #Preview("Anonymous") {
@@ -219,8 +178,10 @@ private func makeSettingsPreviewContainer(auth: UserAuthInfo?, user: UserModel?)
     let container = makeSettingsPreviewContainer(auth: auth, user: UserModel(auth: auth, creationVersion: nil))
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return coreBuilder.settingsView()
-        .previewEnvironment()
+    return CoreRouterView { router in
+        coreBuilder.settingsView(router: router)
+    }
+    .previewEnvironment()
 }
 
 #Preview("Not Anonymous") {
@@ -228,6 +189,8 @@ private func makeSettingsPreviewContainer(auth: UserAuthInfo?, user: UserModel?)
     let container = makeSettingsPreviewContainer(auth: auth, user: UserModel(auth: auth, creationVersion: nil))
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return coreBuilder.settingsView()
-        .previewEnvironment()
+    return CoreRouterView { router in
+        coreBuilder.settingsView(router: router)
+    }
+    .previewEnvironment()
 }

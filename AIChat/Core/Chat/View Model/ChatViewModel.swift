@@ -7,10 +7,20 @@
 import SwiftUI
 
 @MainActor
+protocol ChatRouter {
+    func showDialog(dialog: AnyAppAlert)
+    func showProfileModal(avatar: Avatar)
+    func showAlert(alert: AnyAppAlert)
+    func dismissScreen()
+}
+extension CoreRouter: ChatRouter { }
+
+@MainActor
 @Observable
 class ChatViewModel {
     // Dependencies and fixed inputs
     private let interactor: ChatInteractor
+    private let router: ChatRouter
     private let avatarId: String
 
     // Internal state
@@ -30,10 +40,6 @@ class ChatViewModel {
 
     // State the view can read and change through bindings
     var messageTextField = ""
-    var showConfirmationDialog = false
-    var showProfileModal = false
-
-    var alert: AnyAppAlert?
 
     // Computed values
     var currentUser: UserModel? {
@@ -48,8 +54,9 @@ class ChatViewModel {
         !isLoading && hasLoadedChat && hasLoadedMessages && avatar != nil && !isSendingMessage && !isAvatarTyping
     }
 
-    init(interactor: ChatInteractor, avatarId: String) {
+    init(interactor: ChatInteractor, router: ChatRouter, avatarId: String) {
         self.interactor = interactor
+        self.router = router
         self.avatarId = avatarId
     }
 
@@ -101,7 +108,7 @@ class ChatViewModel {
                 await avatarsResponse(to: newMessage, in: chat)
             } catch {
                 interactor.trackEvent(event: ChatViewEvent.sentChatMessageFail(error: error))
-                alert = AnyAppAlert(error: error)
+                router.showAlert(alert: AnyAppAlert(error: error))
             }
         }
     }
@@ -114,13 +121,13 @@ class ChatViewModel {
                 let uid = try interactor.getAuthId()
                 try await interactor.reportChat(chatId: chat.id, userId: uid)
                 interactor.trackEvent(event: ChatViewEvent.reportChatSuccess)
-                alert = AnyAppAlert(
+                router.showAlert(alert: AnyAppAlert(
                     title: "Report Submitted",
                     subtitle: "Thank you for letting us know. Our team will review this conversation."
-                )
+                ))
             } catch {
                 interactor.trackEvent(event: ChatViewEvent.reportChatFail(error: error))
-                alert = AnyAppAlert(error: error)
+                router.showAlert(alert: AnyAppAlert(error: error))
             }
         }
     }
@@ -136,7 +143,7 @@ class ChatViewModel {
         } catch {
             guard !Task.isCancelled else { return }
             interactor.trackEvent(event: ChatViewEvent.loadAvatarFail(error: error))
-            alert = AnyAppAlert(error: error)
+            router.showAlert(alert: AnyAppAlert(error: error))
         }
     }
 
@@ -167,7 +174,7 @@ class ChatViewModel {
         } catch {
             guard !Task.isCancelled else { return }
             interactor.trackEvent(event: ChatViewEvent.avatarResponseFail(error: error))
-            alert = AnyAppAlert(error: error)
+            router.showAlert(alert: AnyAppAlert(error: error))
         }
     }
 
@@ -230,7 +237,7 @@ class ChatViewModel {
         } catch {
             guard !Task.isCancelled else { return }
             interactor.trackEvent(event: ChatViewEvent.loadChatFail(error: error))
-            alert = AnyAppAlert(error: error)
+            router.showAlert(alert: AnyAppAlert(error: error))
         }
     }
 
@@ -254,7 +261,7 @@ class ChatViewModel {
         } catch {
             guard !Task.isCancelled else { return }
             interactor.trackEvent(event: ChatViewEvent.loadMessagesFail(error: error))
-            alert = AnyAppAlert(error: error)
+            router.showAlert(alert: AnyAppAlert(error: error))
         }
     }
 
@@ -280,28 +287,49 @@ class ChatViewModel {
     }
 
     func onEllipsisButtonPressed() {
-        showConfirmationDialog.toggle()
-    }
+        let isReportDisabled = chat == nil
+        let isDeleteDisabled = isSendingMessage
 
-    func onXMarkPressed() {
-        showProfileModal = false
+        router.showDialog(
+            dialog: AnyAppAlert(
+                title: "What would you like to do?",
+                subtitle: nil,
+                buttons: { [weak self] in
+                    AnyView(
+                        Group {
+                            Button("Report User/Chat", role: .destructive) {
+                                self?.onReportChatPressed()
+                            }
+                            .disabled(isReportDisabled)
+
+                            Button("Delete Chat", role: .destructive) {
+                                self?.onDeleteChatPressed()
+                            }
+                            .disabled(isDeleteDisabled)
+                        }
+                    )
+                }
+            )
+        )
     }
 
     func onImagePressed() {
-        showProfileModal = true
+        if let avatar {
+            router.showProfileModal(avatar: avatar)
+        }
     }
 
-    func onDeleteChatPressed(onDismiss: @escaping () -> Void) {
+    func onDeleteChatPressed() {
         guard let chat, !isSendingMessage else { return }
         interactor.trackEvent(event: ChatViewEvent.deleteChatStart(chat: chat))
         Task {
             do {
                 try await interactor.deleteChat(chatId: chat.id)
                 interactor.trackEvent(event: ChatViewEvent.deleteChatSuccess)
-                onDismiss()
+                router.dismissScreen()
             } catch {
                 interactor.trackEvent(event: ChatViewEvent.deleteChatFail(error: error))
-                alert = AnyAppAlert(error: error)
+                router.showAlert(alert: AnyAppAlert(error: error))
             }
         }
     }

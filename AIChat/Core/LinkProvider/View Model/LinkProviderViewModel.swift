@@ -36,20 +36,35 @@ enum LinkProviderViewOptions: String {
 }
 
 @MainActor
+protocol LinkProviderRouter {
+    func dismissScreen()
+    func showAlert(alert: AnyAppAlert)
+}
+extension CoreRouter: LinkProviderRouter { }
+
+@MainActor
 @Observable
 class LinkProviderViewModel {
     private let interactor: LinkProviderInteractor
+    private let router: LinkProviderRouter
+    private let onDidSignIn: ((_ isNewUser: Bool) -> Void)?
 
     var usageOption: LinkProviderViewOptions
     var fullName = ""
     var email = ""
     var password = ""
     var isPasswordVisible = false
-    var showAlert: AnyAppAlert?
 
-    init(interactor: LinkProviderInteractor, usageOption: LinkProviderViewOptions) {
+    init(
+        interactor: LinkProviderInteractor,
+        router: LinkProviderRouter,
+        usageOption: LinkProviderViewOptions,
+        onDidSignIn: ((_ isNewUser: Bool) -> Void)? = nil
+    ) {
         self.interactor = interactor
+        self.router = router
         self.usageOption = usageOption
+        self.onDidSignIn = onDidSignIn
     }
 
     var usageOptionAppleLabel: SignInWithAppleButton.Label {
@@ -62,7 +77,7 @@ class LinkProviderViewModel {
         usageOption = targetOption
     }
 
-    func onSignInApple(onDidSignIn: @escaping (Bool) -> Void) {
+    func onSignInApple() {
         interactor.trackEvent(event: LinkProviderViewEvent.signInAppleStart)
 
         Task {
@@ -74,15 +89,16 @@ class LinkProviderViewModel {
 
                 interactor.trackEvent(event: LinkProviderViewEvent.signInAppleSuccess(user: currentUser, isNewUser: authInfo.isNewUser))
 
-                onDidSignIn(authInfo.isNewUser)
+                onDidSignIn?(authInfo.isNewUser)
+                router.dismissScreen()
             } catch {
                 interactor.trackEvent(event: LinkProviderViewEvent.signInAppleFail(error: error))
-                showAlert = AnyAppAlert(error: error)
+                router.showAlert(alert: AnyAppAlert(error: error))
             }
         }
     }
 
-    func signInEmail(onDidSignIn: @escaping (Bool) -> Void) {
+    func signInEmail() {
         interactor.trackEvent(event: LinkProviderViewEvent.signInEmailStart)
 
         Task {
@@ -93,15 +109,16 @@ class LinkProviderViewModel {
                 let currentUser = interactor.currentUser
                 interactor.trackEvent(event: LinkProviderViewEvent.signInEmailSuccess(user: currentUser, isNewUser: authInfo.isNewUser))
 
-                onDidSignIn(authInfo.isNewUser)
+                onDidSignIn?(authInfo.isNewUser)
+                router.dismissScreen()
             } catch {
                 interactor.trackEvent(event: LinkProviderViewEvent.signInEmailFail(error: error))
-                showAlert = AnyAppAlert(error: error)
+                router.showAlert(alert: AnyAppAlert(error: error))
             }
         }
     }
 
-    func createAccountEmail(onDidSignIn: @escaping (Bool) -> Void) {
+    func createAccountEmail() {
         interactor.trackEvent(event: LinkProviderViewEvent.createAccountEmailStart)
 
         Task {
@@ -112,20 +129,21 @@ class LinkProviderViewModel {
                 let currentUser = interactor.currentUser
                 interactor.trackEvent(event: LinkProviderViewEvent.createAccountEmailSuccess(user: currentUser, isNewUser: authInfo.isNewUser))
 
-                onDidSignIn(authInfo.isNewUser)
+                onDidSignIn?(authInfo.isNewUser)
+                router.dismissScreen()
             } catch {
                 interactor.trackEvent(event: LinkProviderViewEvent.createAccountEmailFail(error: error))
-                showAlert = AnyAppAlert(error: error)
+                router.showAlert(alert: AnyAppAlert(error: error))
             }
         }
     }
 
-    func signingActionMethod(onDidSignIn: @escaping (Bool) -> Void) {
+    func signingActionMethod() {
         switch usageOption {
         case .signIn:
-            signInEmail(onDidSignIn: onDidSignIn)
+            signInEmail()
         case .createAccount:
-            createAccountEmail(onDidSignIn: onDidSignIn)
+            createAccountEmail()
         }
     }
 }
