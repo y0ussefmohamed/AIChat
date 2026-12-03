@@ -7,6 +7,80 @@
 
 import Foundation
 import SwiftUI
+import JoeRouting
+
+
+struct CoreRouterView<Content: View>: View {
+    let content: (any Router) -> Content
+
+    init(@ViewBuilder content: @escaping (any Router) -> Content) {
+        self.content = content
+    }
+
+    var body: some View {
+        RouterView { router in
+            content(router)
+        }
+    }
+}
+
+@MainActor
+struct CoreRouter {
+    let router: Router
+    let coreBuilder: CoreBuilder
+
+    // MARK: Segues
+
+    func showCategoryListView(delegate: CategoryListViewDelegate) {
+        router.showScreen(segueOption: .push) { _ in
+            coreBuilder.categoryListView(delegate: delegate)
+        }
+    }
+
+    func showChatView(avatarId: String) {
+        router.showScreen(segueOption: .push) { _ in
+            coreBuilder.chatView(avatarId: avatarId)
+        }
+    }
+
+    func showDevSettings() {
+        router.showScreen(segueOption: .sheet) { _ in
+            coreBuilder.devSettingsView()
+        }
+    }
+
+    func showCreateAccountView() {
+        router.showScreen(segueOption: .sheet) { _ in
+            coreBuilder.createAccountView()
+        }
+    }
+
+    // MARK: Modals
+    func showPushNotificationModal(onEnablePressed: @escaping () -> Void) {
+        router.showModal {
+            CustomModalView(
+                title: "Enable Notifications",
+                subtitle: "Turn on push notifications to stay updated with important alerts and reminders.",
+                primaryButtonTitle: "Enable",
+                primaryButtonAction: {
+                    router.dismissModal()
+                    onEnablePressed()
+                },
+                secondaryButtonTitle: "Not Now",
+                secondaryButtonAction: {
+                    router.dismissModal()
+                },
+                accessibilityIdentifier: AccessibilityID.Modal.notifications
+            )
+        }
+    }
+
+
+    // MARK: Alerts
+    func showAlert(alert: AnyAppAlert) {
+        router.showAlert(.alert, title: alert.title, subtitle: alert.subtitle, buttons: alert.buttons)
+    }
+}
 
 @MainActor
 struct CoreBuilder {
@@ -27,7 +101,12 @@ struct CoreBuilder {
                     tag: .explore,
                     labelTitle: "Explore",
                     labelSystemImage: "eyes",
-                    screenView: { _ in exploreView() }
+                    screenView: { _ in
+                        RouterView { router in
+                            exploreView(router: router)
+                        }
+                        .asAnyView()
+                    }
                 ),
                 TabBarScreen(
                     tag: .chats,
@@ -58,13 +137,16 @@ struct CoreBuilder {
         .asAnyView()
     }
 
-    func exploreView() -> AnyView {
+    func exploreView(router: Router) -> AnyView {
         ExploreView(
-            viewModel: ExploreViewModel(interactor: interactor),
-            createAccountView: createAccountView,
-            devSettingsView: devSettingsView,
-            chatView: chatView,
-            categoryListView: categoryListView
+            viewModel:
+                ExploreViewModel(
+                    interactor: interactor,
+                    router: CoreRouter(
+                        router: router,
+                        coreBuilder: self
+                    )
+                )
         )
         .asAnyView()
     }

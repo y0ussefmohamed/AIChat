@@ -10,7 +10,6 @@ import SwiftUI
 struct CategoryListViewDelegate {
     var category: CharacterOption?
     var categoryImageName: String = Constants.randomImage
-    var navPathStack: Binding<[NavigationPathOption]> = .constant([])
 }
 
 struct CategoryListView: View {
@@ -47,7 +46,7 @@ struct CategoryListView: View {
                             imageName: avatar.profileImageName
                         )
                         .styledButton(.highlighted) {
-                            viewModel.onRowTap(avatar.avatarId, navPathStack: &delegate.navPathStack.wrappedValue)
+                            viewModel.onRowTap(avatar.avatarId)
                         }
                         .accessibilityIdentifier(AccessibilityID.Category.avatar(avatar.avatarId))
                         .removeListRowFormatting()
@@ -82,9 +81,7 @@ struct CategoryListView: View {
 
     return coreBuilder.categoryListView(
         delegate: CategoryListViewDelegate(
-            category: .man,
-            navPathStack: .constant([])
-        )
+            category: .man)
     )
     .previewEnvironment()
 }
@@ -97,9 +94,7 @@ struct CategoryListView: View {
 
     return coreBuilder.categoryListView(
         delegate: CategoryListViewDelegate(
-            category: .woman,
-            navPathStack: .constant([])
-        )
+            category: .woman)
     )
     .previewEnvironment()
 }

@@ -8,9 +8,21 @@
 import Foundation
 
 @MainActor
+protocol ExploreRouter {
+    func showCategoryListView(delegate: CategoryListViewDelegate)
+    func showChatView(avatarId: String)
+    func showDevSettings()
+    func showCreateAccountView()
+    func showPushNotificationModal(onEnablePressed: @escaping () -> Void)
+    func showAlert(alert: AnyAppAlert)
+}
+extension CoreRouter: ExploreRouter { }
+
+@MainActor
 @Observable
 class ExploreViewModel {
     private let interactor: ExploreInteractor
+    private let router: ExploreRouter
 
     let categories: [CharacterOption] = CharacterOption.allCases
     
@@ -21,19 +33,13 @@ class ExploreViewModel {
     private(set) var popularDidLoad: Bool = false
     private(set) var showNotificationButton: Bool = true
 
-    /// changes outside the ViewModel (in the View)
-    var navPathStack: [NavigationPathOption] = []
-    var showDevSettings: Bool = false
-    var alert: AnyAppAlert?
-    var showPushNotificationModal: Bool = false
-    var showCreateAccountView: Bool = false
-
     var categoryRowTest: CategoryRowTestOption {
         interactor.activeTests.categoryRowTest
     }
 
-    init(interactor: ExploreInteractor) {
+    init(interactor: ExploreInteractor, router: ExploreRouter) {
         self.interactor = interactor
+        self.router = router
     }
 
     func loadData() {
@@ -52,12 +58,12 @@ class ExploreViewModel {
     }
 
     func onNotificationButtonPressed() {
-        showPushNotificationModal = true
+        router.showPushNotificationModal { [weak self] in
+            self?.onEnableNotificationsPressed()
+        }
     }
 
     func onEnableNotificationsPressed() {
-        showPushNotificationModal = false
-
         Task {
             do {
                 let userDidAllowNotifications = try await interactor.requestAuthorization()
@@ -66,13 +72,9 @@ class ExploreViewModel {
                 }
                 await handleShowNotificationButton()
             } catch {
-                alert = AnyAppAlert(error: error)
+                router.showAlert(alert: AnyAppAlert(error: error))
             }
         }
-    }
-
-    func onDismissNotificationsPressed() {
-        showPushNotificationModal = false
     }
 
     func handleDeepLink(url: URL) {
@@ -90,7 +92,7 @@ class ExploreViewModel {
                     $0.characterOption == category
                 }?.profileImageName ?? Constants.randomImage
 
-                navPathStack.append(.category(category, imageName))
+                router.showCategoryListView(delegate: CategoryListViewDelegate(category: category, categoryImageName: imageName))
                 return
             }
         }
@@ -112,7 +114,7 @@ class ExploreViewModel {
                 interactor.trackEvent(event: ExploreViewEvent.loadFeaturedSuccess(count: featuredAvatars.count))
             } catch {
                 interactor.trackEvent(event: ExploreViewEvent.loadFeaturedFail(error: error))
-                alert = AnyAppAlert(error: error)
+                router.showAlert(alert: AnyAppAlert(error: error))
             }
         }
     }
@@ -128,24 +130,24 @@ class ExploreViewModel {
                 interactor.trackEvent(event: ExploreViewEvent.loadPopularSuccess(count: popularAvatars.count))
             } catch {
                 interactor.trackEvent(event: ExploreViewEvent.loadPopularFail(error: error))
-                alert = AnyAppAlert(error: error)
+                router.showAlert(alert: AnyAppAlert(error: error))
             }
         }
     }
 
     func onAvatarPressed(_ avatarId: String) {
         interactor.trackEvent(event: ExploreViewEvent.avatarPressed(avatarId: avatarId))
-        navPathStack.append(.chat(avatarId))
+        router.showChatView(avatarId: avatarId)
     }
 
     func onCategoryPressed(_ category: CharacterOption, _ imageName: String) {
         interactor.trackEvent(event: ExploreViewEvent.categoryPressed(category: category))
-        navPathStack.append(.category(category, imageName))
+        router.showCategoryListView(delegate: CategoryListViewDelegate(category: category, categoryImageName: imageName))
     }
 
     func onDevSettingsPressed() {
         interactor.trackEvent(event: ExploreViewEvent.devSettingsPressed)
-        showDevSettings.toggle()
+        router.showDevSettings()
     }
 
     /// Shows the account sheet for anonymous users in the create-account experiment.
@@ -155,7 +157,7 @@ class ExploreViewModel {
 
         Task {
             try? await Task.sleep(for: .seconds(1))
-            showCreateAccountView = true
+            router.showCreateAccountView()
         }
     }
 }

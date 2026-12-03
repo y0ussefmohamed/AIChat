@@ -10,89 +10,58 @@ import SwiftUI
 
 struct ExploreView: View {
     @State var viewModel: ExploreViewModel
-    var createAccountView: () -> AnyView
-    var devSettingsView: () -> AnyView
-    var chatView: (String) -> AnyView
-    var categoryListView: (CategoryListViewDelegate) -> AnyView
 
     var body: some View {
-        NavigationStack(path: $viewModel.navPathStack) {
-            List {
+        List {
+            if viewModel.categoryRowTest == .top {
+                categoryRow
+            }
 
-                if viewModel.categoryRowTest == .top {
-                    categoryRow
-                }
+            if viewModel.featuredDidLoad {
+                featuredSection
+            } else {
+                featuredLoadingView
+            }
 
-                if viewModel.featuredDidLoad {
-                    featuredSection
-                } else {
-                    featuredLoadingView
-                }
+            if viewModel.categoryRowTest == .original {
+                categoryRow
+            }
 
-                if viewModel.categoryRowTest == .original {
-                    categoryRow
-                }
-
-                if viewModel.popularDidLoad {
-                    popularSection
-                } else {
-                    popularLoadingView
-                }
-            }
-            .accessibilityIdentifier(AccessibilityID.Explore.list)
-            .screenAppearAnalytics(viewName: "ExploreView")
-            .navigationTitle("Explore")
-            .toolbar(content: {
-                ToolbarItem(placement: .topBarLeading) {
-                    #if DEBUG
-                    devSettingsButton
-                    #endif
-                }
-
-                ToolbarItem(placement: .topBarTrailing) {
-                    if !viewModel.popularDidLoad || !viewModel.featuredDidLoad {
-                        ProgressView()
-                    } else {
-                        if viewModel.showNotificationButton {
-                            pushNotificationButton
-                        }
-                    }
-                }
-            })
-            .showModal(isPresented: $viewModel.showPushNotificationModal) {
-                pushNotificationModal
-            }
-            .sheet(isPresented: $viewModel.showDevSettings) {
-                devSettingsView()
-            }
-            .sheet(isPresented: $viewModel.showCreateAccountView) {
-                createAccountView()
-            }
-            .navigationDestination(for: NavigationPathOption.self) { pathOptionTop in
-                switch pathOptionTop {
-                case .chat(let avatarId):
-                    chatView(avatarId)
-                case .category(let category, let imageName):
-                    categoryListView(
-                        CategoryListViewDelegate(
-                            category: category,
-                            categoryImageName: imageName,
-                            navPathStack: $viewModel.navPathStack
-                        )
-                    )
-                }
-            }
-            .task {
-                await viewModel.handleNotifications()
-            }
-            .onFirstAppear {
-                viewModel.loadData()
-            }
-            .onOpenURL { url in
-                viewModel.handleDeepLink(url: url)
+            if viewModel.popularDidLoad {
+                popularSection
+            } else {
+                popularLoadingView
             }
         }
-        .showCustomAlert(alert: $viewModel.alert)
+        .accessibilityIdentifier(AccessibilityID.Explore.list)
+        .screenAppearAnalytics(viewName: "ExploreView")
+        .navigationTitle("Explore")
+        .toolbar(content: {
+            ToolbarItem(placement: .topBarLeading) {
+                #if DEBUG
+                devSettingsButton
+                #endif
+            }
+
+            ToolbarItem(placement: .topBarTrailing) {
+                if !viewModel.popularDidLoad || !viewModel.featuredDidLoad {
+                    ProgressView()
+                } else {
+                    if viewModel.showNotificationButton {
+                        pushNotificationButton
+                    }
+                }
+            }
+        })
+        .task {
+            await viewModel.handleNotifications()
+        }
+        .onFirstAppear {
+            viewModel.loadData()
+        }
+        .onOpenURL { url in
+            viewModel.handleDeepLink(url: url)
+        }
     }
 }
 
@@ -291,18 +260,6 @@ extension ExploreView {
             .accessibilityIdentifier(AccessibilityID.Explore.notifications)
     }
 
-    private var pushNotificationModal: some View {
-        CustomModalView(
-            title: "Enable Notifications",
-            subtitle: "Turn on push notifications to stay updated with important alerts and reminders.",
-            primaryButtonTitle: "Enable",
-            primaryButtonAction: viewModel.onEnableNotificationsPressed,
-            secondaryButtonTitle: "Not Now",
-            secondaryButtonAction: viewModel.onDismissNotificationsPressed,
-            accessibilityIdentifier: AccessibilityID.Modal.notifications
-        )
-    }
-
     private var devSettingsButton: some View {
         Text("DEV")
             .foregroundStyle(.blue)
@@ -316,8 +273,11 @@ extension ExploreView {
 
 #Preview("Has Data") {
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container))
-    return coreBuilder.exploreView()
-        .previewEnvironment()
+
+    return CoreRouterView { router in
+        coreBuilder.exploreView(router: router)
+    }
+    .previewEnvironment()
 }
 
 #Preview("Has Data w/ Create Acc Test") {
@@ -329,9 +289,11 @@ extension ExploreView {
     container.register(ABTestManager.self, service: ABTestManager(service: MockABTestService(createAccountTest: true)))
 
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return coreBuilder.exploreView()
-        .previewContainerEnvironment()
-        .previewEnvironment()
+    return CoreRouterView { router in
+        coreBuilder.exploreView(router: router)
+    }
+    .previewContainerEnvironment()
+    .previewEnvironment()
 }
 
 #Preview("CategoryRowTest: Original") {
@@ -344,18 +306,21 @@ extension ExploreView {
     )
 
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return coreBuilder.exploreView()
-        .previewEnvironment()
+    return CoreRouterView { router in
+        coreBuilder.exploreView(router: router)
+    }
+    .previewEnvironment()
 }
-
 
 #Preview("CategoryRowTest: Top") {
     let container = DevPreview.shared.container
     container.register(ABTestManager.self, service: ABTestManager(service: MockABTestService(categoryRowTest: .top)))
 
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return coreBuilder.exploreView()
-        .previewEnvironment()
+    return CoreRouterView { router in
+        coreBuilder.exploreView(router: router)
+    }
+    .previewEnvironment()
 }
 
 #Preview("CategoryRowTest: Hidden") {
@@ -363,8 +328,10 @@ extension ExploreView {
     container.register(ABTestManager.self, service: ABTestManager(service: MockABTestService(categoryRowTest: .hidden)))
 
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return coreBuilder.exploreView()
-        .previewEnvironment()
+    return CoreRouterView { router in
+        coreBuilder.exploreView(router: router)
+    }
+    .previewEnvironment()
 }
 
 #Preview("No Data") {
@@ -372,8 +339,10 @@ extension ExploreView {
     container.register(AvatarManager.self, service: AvatarManager(services: MockAvatarServices(remote: MockAvatarService(avatars: [], delay: 3))))
 
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return coreBuilder.exploreView()
-        .previewEnvironment()
+    return CoreRouterView { router in
+        coreBuilder.exploreView(router: router)
+    }
+    .previewEnvironment()
 }
 
 #Preview("Slow Loading") {
@@ -381,6 +350,8 @@ extension ExploreView {
     container.register(AvatarManager.self, service: AvatarManager(services: MockAvatarServices(remote: MockAvatarService(delay: 4))))
 
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return coreBuilder.exploreView()
-        .previewEnvironment()
+    return CoreRouterView { router in
+        coreBuilder.exploreView(router: router)
+    }
+    .previewEnvironment()
 }

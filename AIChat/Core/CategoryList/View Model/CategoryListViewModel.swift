@@ -36,13 +36,13 @@ class CategoryListViewModel {
         }
     }
 
-    func onRowTap(_ avatarId: String, navPathStack: inout [NavigationPathOption]) {
+    func onRowTap(_ avatarId: String) {
         guard let avatar = avatars.first(where: { $0.avatarId == avatarId }) else {
             return
         }
 
         interactor.trackEvent(event: CategoryListEvent.avatarPressed(avatar: avatar))
-        navPathStack.append(.chat(avatarId))
+        // router.
     }
 }
 

@@ -13,6 +13,7 @@
 		C92C927330462884003AA026 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = C92C927230462884003AA026 /* FirebaseCrashlytics */; };
 		C95CA7A42F90084B00C34B6F /* GoogleGenerativeAI in Frameworks */ = {isa = PBXBuildFile; productRef = C95CA7A32F90084B00C34B6F /* GoogleGenerativeAI */; };
 		C95CA7BE2F90653700C34B6F /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = C95CA7BD2F90653700C34B6F /* FirebaseStorage */; };
+		C9A4540030C1A31400307058 /* JoeRouting in Frameworks */ = {isa = PBXBuildFile; productRef = C9A453FF30C1A31400307058 /* JoeRouting */; };
 		C9A7FB4E2F60F17300385A5E /* SwiftfulUtilities in Frameworks */ = {isa = PBXBuildFile; productRef = C9A7FB4D2F60F17300385A5E /* SwiftfulUtilities */; };
 		C9AF3F352F58C5610041BC26 /* SDWebImageSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = C9AF3F342F58C5610041BC26 /* SDWebImageSwiftUI */; };
 		C9C02B7D3029E69F00EDBAD1 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = C9C02B7C3029E69F00EDBAD1 /* FirebaseAnalytics */; };
@@ -105,6 +106,7 @@
 				C90C84512F8DB39300C06E8E /* FirebaseFirestore in Frameworks */,
 				C9A7FB4E2F60F17300385A5E /* SwiftfulUtilities in Frameworks */,
 				C9C02B7D3029E69F00EDBAD1 /* FirebaseAnalytics in Frameworks */,
+				C9A4540030C1A31400307058 /* JoeRouting in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -197,6 +199,7 @@
 				C9C8C449302CBF4E00E707B1 /* Mixpanel */,
 				C92C927230462884003AA026 /* FirebaseCrashlytics */,
 				C9088434306E716B000CF4FB /* FirebaseRemoteConfig */,
+				C9A453FF30C1A31400307058 /* JoeRouting */,
 			);
 			productName = AIChat;
 			productReference = C9652ECF2F54F19900AA48CD /* AIChat.app */;
@@ -313,6 +316,7 @@
 				C90C84522F8E9DCA00C06E8E /* XCRemoteSwiftPackageReference "SwiftfulFirestore" */,
 				C95CA7A22F90084B00C34B6F /* XCRemoteSwiftPackageReference "generative-ai-swift" */,
 				C9C8C448302CBF4E00E707B1 /* XCRemoteSwiftPackageReference "mixpanel-swift" */,
+				C9A453FE30C1A31400307058 /* XCRemoteSwiftPackageReference "JoeRouting" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C9652ED02F54F19900AA48CD /* Products */;
@@ -1060,6 +1064,14 @@
 				minimumVersion = 0.5.6;
 			};
 		};
+		C9A453FE30C1A31400307058 /* XCRemoteSwiftPackageReference "JoeRouting" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/y0ussefmohamed/JoeRouting.git";
+			requirement = {
+				kind = exactVersion;
+				version = 1.0.0;
+			};
+		};
 		C9A7FB4C2F60F17300385A5E /* XCRemoteSwiftPackageReference "SwiftfulUtilities" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/SwiftfulThinking/SwiftfulUtilities.git";
@@ -1132,6 +1144,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = C9D3B96A2F719779009CE29E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseStorage;
+		};
+		C9A453FF30C1A31400307058 /* JoeRouting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C9A453FE30C1A31400307058 /* XCRemoteSwiftPackageReference "JoeRouting" */;
+			productName = JoeRouting;
 		};
 		C9A7FB4D2F60F17300385A5E /* SwiftfulUtilities */ = {
 			isa = XCSwiftPackageProductDependency;
