@@ -8,22 +8,30 @@
 import SwiftUI
 
 @MainActor
+protocol OnboardingIntroRouter {
+    func showOnboardingCommunityView()
+    func showOnboardingColorView()
+}
+extension CoreRouter: OnboardingIntroRouter { }
+
+@MainActor
 @Observable
 class OnboardingIntroViewModel {
     private let interactor: OnboardingIntroInteractor
+    private let router: OnboardingIntroRouter
 
-    private var nextStepOnRoute: NavigationOnboardingPathOption {
-        interactor.activeTests.onboardingCommunityTest ?
-            .communityView : .colorView
-    }
-
-    init(interactor: OnboardingIntroInteractor) {
+    init(interactor: OnboardingIntroInteractor, router: OnboardingIntroRouter) {
         self.interactor = interactor
+        self.router = router
     }
 
-    func onContinueButtonPressed(onNavigate: (NavigationOnboardingPathOption) -> Void) {
+    func onContinueButtonPressed() {
         interactor.trackEvent(event: OnboardingIntroViewEvent.continueButtonPressed)
-        onNavigate(nextStepOnRoute)
+        if interactor.activeTests.onboardingCommunityTest {
+            router.showOnboardingCommunityView()
+        } else {
+            router.showOnboardingColorView()
+        }
     }
 }
 

@@ -28,13 +28,10 @@ struct OnboardingCompletedView: View {
         .screenAppearAnalytics(viewName: "OnboardingCompletedView")
         .safeAreaInset(edge: .bottom) {
             AsyncCallToActionButton(title: "Finish", buttonColor: viewModel.selectedColor, conditionToLoad: .constant(viewModel.isLoadingToSetupProfile)) {
-                viewModel.onFinishButtonPressed {
-                    viewModel.updateAppState(showTabBar: true)
-                }
+                viewModel.onFinishButtonPressed()
             }
             .accessibilityIdentifier(AccessibilityID.Onboarding.finish)
         }
-        .showCustomAlert(alert: $viewModel.alert)
         .padding(16)
     }
 }
@@ -46,7 +43,9 @@ struct OnboardingCompletedView: View {
     container.register(UserManager.self, service: UserManager(services: MockUserServicesContainer(user: .mock)))
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return coreBuilder.onboardingCompletedView()
-        .previewEnvironment()
-        .environment(logManager)
+    return CoreRouterView { router in
+        coreBuilder.onboardingCompletedView(router: router)
+    }
+    .previewEnvironment()
+    .environment(logManager)
 }

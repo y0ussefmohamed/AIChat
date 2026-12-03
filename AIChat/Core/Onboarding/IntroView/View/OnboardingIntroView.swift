@@ -9,7 +9,6 @@ import SwiftUI
 
 struct OnboardingIntroView: View {
     @State var viewModel: OnboardingIntroViewModel
-    var onNavigate: (NavigationOnboardingPathOption) -> Void
 
     var body: some View {
         VStack {
@@ -44,7 +43,7 @@ struct OnboardingIntroView: View {
 extension OnboardingIntroView {
     private var ctaButton: some View {
         Button {
-            viewModel.onContinueButtonPressed(onNavigate: onNavigate)
+            viewModel.onContinueButtonPressed()
         } label: {
             Text("Continue")
                 .callToActionButton()
@@ -60,9 +59,11 @@ extension OnboardingIntroView {
     container.register(ABTestManager.self, service: ABTestManager(service: MockABTestService(onboardingCommunityTest: false)))
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return coreBuilder.onboardingIntroView(onNavigate: { _ in })
-        .previewEnvironment()
-        .environment(logManager)
+    return CoreRouterView { router in
+        coreBuilder.onboardingIntroView(router: router)
+    }
+    .previewEnvironment()
+    .environment(logManager)
 }
 
 #Preview("Onboarding AB Test") {
@@ -72,7 +73,9 @@ extension OnboardingIntroView {
     container.register(ABTestManager.self, service: ABTestManager(service: MockABTestService(onboardingCommunityTest: true)))
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return coreBuilder.onboardingIntroView(onNavigate: { _ in })
-        .previewEnvironment()
-        .environment(logManager)
+    return CoreRouterView { router in
+        coreBuilder.onboardingIntroView(router: router)
+    }
+    .previewEnvironment()
+    .environment(logManager)
 }

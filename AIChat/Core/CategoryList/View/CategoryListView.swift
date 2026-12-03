@@ -68,7 +68,6 @@ struct CategoryListView: View {
             await viewModel.loadCategoryAvatars(category: delegate.category)
         }
         .screenAppearAnalytics(viewName: "CategoryListView")
-        .showCustomAlert(alert: $viewModel.alert)
         .ignoresSafeArea()
         .listStyle(.plain)
     }
@@ -79,10 +78,13 @@ struct CategoryListView: View {
     container.register(AvatarManager.self, service: AvatarManager(services: MockAvatarServices(remote: MockAvatarService(delay: 2))))
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return coreBuilder.categoryListView(
-        delegate: CategoryListViewDelegate(
-            category: .man)
-    )
+    return CoreRouterView { router in
+        coreBuilder.categoryListView(
+            router: router,
+            delegate: CategoryListViewDelegate(
+                category: .man)
+        )
+    }
     .previewEnvironment()
 }
 
@@ -92,9 +94,12 @@ struct CategoryListView: View {
     container.register(AvatarManager.self, service: AvatarManager(services: MockAvatarServices(remote: MockAvatarService(avatars: [], delay: 1))))
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return coreBuilder.categoryListView(
-        delegate: CategoryListViewDelegate(
-            category: .woman)
-    )
+    return CoreRouterView { router in
+        coreBuilder.categoryListView(
+            router: router,
+            delegate: CategoryListViewDelegate(
+                category: .woman)
+        )
+    }
     .previewEnvironment()
 }

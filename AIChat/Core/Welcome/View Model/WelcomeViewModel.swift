@@ -8,35 +8,35 @@
 import SwiftUI
 
 @MainActor
+protocol WelcomeRouter {
+    func showSignInSheet(onDidSignIn: ((Bool) -> Void)?)
+    func showOnboardingIntroView()
+}
+extension CoreRouter: WelcomeRouter {}
+
+@MainActor
 @Observable
 class WelcomeViewModel {
     private let interactor: WelcomeInteractor
+    private let router: WelcomeRouter
     let imageName: String
 
-    var showSignInView = false
-    var navPathStack: [NavigationOnboardingPathOption] = []
-
-    init(interactor: WelcomeInteractor, imageName: String = Constants.randomImage) {
+    init(interactor: WelcomeInteractor, router: WelcomeRouter, imageName: String = Constants.randomImage) {
         self.interactor = interactor
+        self.router = router
         self.imageName = imageName
-    }
-
-    func addToNavPathStack(route: NavigationOnboardingPathOption) {
-        navPathStack.append(route)
-    }
-
-    func updateAppState(showTabBar: Bool) {
-        interactor.updateAppState(showTabBar: showTabBar)
     }
 
     func onGetStartedPressed() {
         interactor.trackEvent(event: WelcomeViewEvent.getStartedPressed)
-        addToNavPathStack(route: .onboardingIntro)
+        router.showOnboardingIntroView()
     }
 
     func onSignInPressed() {
         interactor.trackEvent(event: WelcomeViewEvent.signInPressed)
-        showSignInView = true
+        router.showSignInSheet { [weak self] isNewUser in
+            self?.handleDidSignIn(isNewUser: isNewUser)
+        }
     }
 
     func onTermsOfServicePressed() {
@@ -47,10 +47,10 @@ class WelcomeViewModel {
         interactor.trackEvent(event: WelcomeViewEvent.privacyPolicyPressed)
     }
 
-    func handleDidSignIn(isNewUser: Bool, onExistingUserSignedIn: () -> Void) {
+    private func handleDidSignIn(isNewUser: Bool) {
         interactor.trackEvent(event: WelcomeViewEvent.signInCompleted(isNewUser: isNewUser))
         if !isNewUser {
-            onExistingUserSignedIn()
+            interactor.updateAppState(showTabBar: true)
         }
     }
 }

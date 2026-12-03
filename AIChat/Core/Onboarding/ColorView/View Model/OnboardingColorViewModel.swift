@@ -8,9 +8,16 @@
 import SwiftUI
 
 @MainActor
+protocol OnboardingColorRouter {
+    func showOnboardingCompletedView(selectedColor: Color)
+}
+extension CoreRouter: OnboardingColorRouter { }
+
+@MainActor
 @Observable
 class OnboardingColorViewModel {
     private let interactor: OnboardingColorInteractor
+    private let router: OnboardingColorRouter
 
     let profileColors: [Color] = [.red, .green, .orange, .blue, .mint, .purple, .cyan, .teal, .indigo]
     let profileColorNames = ["Red", "Green", "Orange", "Blue", "Mint", "Purple", "Cyan", "Teal", "Indigo"]
@@ -22,8 +29,9 @@ class OnboardingColorViewModel {
         return profileColors[selectedColorIdx]
     }
 
-    init(interactor: OnboardingColorInteractor) {
+    init(interactor: OnboardingColorInteractor, router: OnboardingColorRouter) {
         self.interactor = interactor
+        self.router = router
     }
 
     func onColorSelected(index: Int) {
@@ -31,11 +39,11 @@ class OnboardingColorViewModel {
         selectedColorIdx = index
     }
 
-    func onContinueButtonPressed(onNavigate: (NavigationOnboardingPathOption) -> Void) {
+    func onContinueButtonPressed() {
         guard let selectedColor else { return }
         let hex = selectedColor.toHex()
         interactor.trackEvent(event: OnboardingColorViewEvent.continueButtonPressed(hex: hex))
-        onNavigate(.completedView(selectedColor: selectedColor))
+        router.showOnboardingCompletedView(selectedColor: selectedColor)
     }
 }
 

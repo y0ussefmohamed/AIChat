@@ -9,7 +9,6 @@ import SwiftUI
 
 struct OnboardingColorView: View {
     @State var viewModel: OnboardingColorViewModel
-    var onNavigate: (NavigationOnboardingPathOption) -> Void
 
     var body: some View {
         ScrollView {
@@ -74,7 +73,7 @@ extension OnboardingColorView {
 
     private func ctaButton(selectedColor: Color) -> some View {
         Button {
-            viewModel.onContinueButtonPressed(onNavigate: onNavigate)
+            viewModel.onContinueButtonPressed()
         } label: {
             Text("Continue")
                 .callToActionButton(buttonColor: selectedColor)
@@ -90,7 +89,9 @@ extension OnboardingColorView {
     container.register(LogManager.self, service: logManager)
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return coreBuilder.onboardingColorView(onNavigate: { _ in })
-        .previewEnvironment()
-        .environment(logManager)
+    return CoreRouterView { router in
+        coreBuilder.onboardingColorView(router: router)
+    }
+    .previewEnvironment()
+    .environment(logManager)
 }

@@ -8,29 +8,35 @@
 import SwiftUI
 
 @MainActor
+protocol OnboardingCompletedRouter {
+    func showAlert(alert: AnyAppAlert)
+}
+extension CoreRouter: OnboardingCompletedRouter { }
+
+@MainActor
 @Observable
 class OnboardingCompletedViewModel {
     private let interactor: OnboardingCompletedInteractor
+    private let router: OnboardingCompletedRouter
     let selectedColor: Color
 
     private(set) var isLoadingToSetupProfile = false
-
-    var alert: AnyAppAlert?
 
     var selectedColorHex: String {
         selectedColor.toHex()
     }
 
-    init(interactor: OnboardingCompletedInteractor, selectedColor: Color = .accentColor) {
+    init(
+        interactor: OnboardingCompletedInteractor,
+        router: OnboardingCompletedRouter,
+        selectedColor: Color = .accentColor
+    ) {
         self.interactor = interactor
+        self.router = router
         self.selectedColor = selectedColor
     }
 
-    func updateAppState(showTabBar: Bool) {
-        interactor.updateAppState(showTabBar: showTabBar)
-    }
-
-    func onFinishButtonPressed(onCompleted: @escaping () -> Void) {
+    func onFinishButtonPressed() {
         guard !isLoadingToSetupProfile else { return }
         let hex = selectedColorHex
         interactor.trackEvent(event: OnboardingCompletedViewEvent.finishStart(colorHex: hex))
@@ -41,10 +47,10 @@ class OnboardingCompletedViewModel {
             do {
                 try await interactor.markOnboardingAsCompleted(profileColorHex: hex)
                 interactor.trackEvent(event: OnboardingCompletedViewEvent.finishSuccess(colorHex: hex))
-                onCompleted()
+                interactor.updateAppState(showTabBar: true)
             } catch {
                 interactor.trackEvent(event: OnboardingCompletedViewEvent.finishFail(error: error))
-                alert = AnyAppAlert(error: error)
+                router.showAlert(alert: AnyAppAlert(error: error))
             }
         }
     }

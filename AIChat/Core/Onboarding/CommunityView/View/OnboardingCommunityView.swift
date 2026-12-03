@@ -9,7 +9,6 @@ import SwiftUI
 
 struct OnboardingCommunityView: View {
     @State var viewModel: OnboardingCommunityViewModel
-    var onNavigate: (NavigationOnboardingPathOption) -> Void
 
     var body: some View {
         ScrollView {
@@ -96,7 +95,7 @@ private extension OnboardingCommunityView {
 
     var ctaButton: some View {
         Button {
-            viewModel.onContinueButtonPressed(onNavigate: onNavigate)
+            viewModel.onContinueButtonPressed()
         } label: {
             Text("Continue")
                 .callToActionButton()
@@ -126,7 +125,9 @@ private struct CommunityIcon: View {
     container.register(LogManager.self, service: logManager)
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return coreBuilder.onboardingCommunityView(onNavigate: { _ in })
-        .previewEnvironment()
-        .environment(logManager)
+    return CoreRouterView { router in
+        coreBuilder.onboardingCommunityView(router: router)
+    }
+    .previewEnvironment()
+    .environment(logManager)
 }

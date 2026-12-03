@@ -8,17 +8,25 @@
 import SwiftUI
 
 @MainActor
+protocol CategoryListRouter {
+    func showAlert(alert: AnyAppAlert)
+    func showChatView(avatarId: String)
+}
+extension CoreRouter: CategoryListRouter { }
+
+@MainActor
 @Observable
 class CategoryListViewModel {
     private let interactor: CategoryListInteractor
+    private let router: CategoryListRouter
 
     private(set) var avatars: [Avatar] = []
     private(set) var isLoading: Bool = true
 
-    var alert: AnyAppAlert?
 
-    init(interactor: CategoryListInteractor) {
+    init(interactor: CategoryListInteractor, router: CategoryListRouter) {
         self.interactor = interactor
+        self.router = router
     }
 
     func loadCategoryAvatars(category: CharacterOption?) async {
@@ -32,7 +40,7 @@ class CategoryListViewModel {
             interactor.trackEvent(event: CategoryListEvent.loadAvatarSuccess)
         } catch {
             interactor.trackEvent(event: CategoryListEvent.loadAvatarFail(error: error))
-            alert = AnyAppAlert(error: error)
+            router.showAlert(alert: AnyAppAlert(error: error))
         }
     }
 
@@ -42,7 +50,7 @@ class CategoryListViewModel {
         }
 
         interactor.trackEvent(event: CategoryListEvent.avatarPressed(avatar: avatar))
-        // router.
+        router.showChatView(avatarId: avatarId)
     }
 }
 

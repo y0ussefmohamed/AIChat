@@ -9,49 +9,21 @@ import SwiftUI
 
 struct WelcomeView: View {
     @State var viewModel: WelcomeViewModel
-    var signInView: (((Bool) -> Void)?) -> AnyView
-    var onboardingIntroView: (@escaping (NavigationOnboardingPathOption) -> Void) -> AnyView
-    var onboardingColorView: (@escaping (NavigationOnboardingPathOption) -> Void) -> AnyView
-    var onboardingCommunityView: (@escaping (NavigationOnboardingPathOption) -> Void) -> AnyView
-    var onboardingCompletedView: (Color) -> AnyView
 
     var body: some View {
-        NavigationStack(path: $viewModel.navPathStack) {
-            VStack {
-                ImageLoaderView(imageUrlString: viewModel.imageName)
-                    .ignoresSafeArea()
+        VStack {
+            ImageLoaderView(imageUrlString: viewModel.imageName)
+                .ignoresSafeArea()
 
-                titleSection
-                    .padding(.top, 16)
+            titleSection
+                .padding(.top, 16)
 
-                ctaButtons
+            ctaButtons
 
-                policyLinks
-                    .foregroundStyle(.accent)
-            }
-            .screenAppearAnalytics(viewName: "WelcomeView")
-            .sheet(isPresented: $viewModel.showSignInView) {
-                signInView(handleDidSignIn)
-            }
-            .navigationDestination(for: NavigationOnboardingPathOption.self) { route in
-                switch route {
-                case .onboardingIntro:
-                    /// 1: pass a function that holds destination from this view
-                    /// 2: put the destination from this view to next view in the viewmodel
-                    /// 3: call current viewModel with this destination to add to stack
-                    onboardingIntroView(viewModel.addToNavPathStack)
-
-                case .colorView:
-                    onboardingColorView(viewModel.addToNavPathStack)
-
-                case .communityView:
-                    onboardingCommunityView(viewModel.addToNavPathStack)
-
-                case .completedView(let selectedColor):
-                    onboardingCompletedView(selectedColor)
-                }
-            }
+            policyLinks
+                .foregroundStyle(.accent)
         }
+        .screenAppearAnalytics(viewName: "WelcomeView")
     }
 }
 
@@ -92,12 +64,6 @@ extension WelcomeView {
         }
     }
 
-    private func handleDidSignIn(isNewUser: Bool) {
-        viewModel.handleDidSignIn(isNewUser: isNewUser) {
-            viewModel.updateAppState(showTabBar: true)
-        }
-    }
-
     private var policyLinks: some View {
         HStack {
             Link(destination: Constants.termsOfServiceURL) {
@@ -128,7 +94,9 @@ extension WelcomeView {
     container.register(LogManager.self, service: logManager)
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return coreBuilder.welcomeView()
-        .previewEnvironment()
-        .environment(logManager)
+    return CoreRouterView { router in
+        coreBuilder.welcomeView(router: router)
+    }
+    .previewEnvironment()
+    .environment(logManager)
 }

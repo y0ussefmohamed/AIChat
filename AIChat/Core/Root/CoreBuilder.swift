@@ -32,14 +32,20 @@ struct CoreRouter {
     // MARK: Segues
 
     func showCategoryListView(delegate: CategoryListViewDelegate) {
-        router.showScreen(segueOption: .push) { _ in
-            coreBuilder.categoryListView(delegate: delegate)
+        router.showScreen(segueOption: .push) { router in
+            coreBuilder.categoryListView(router: router, delegate: delegate)
         }
     }
 
     func showChatView(avatarId: String) {
         router.showScreen(segueOption: .push) { _ in
             coreBuilder.chatView(avatarId: avatarId)
+        }
+    }
+
+    func showSignInSheet(onDidSignIn: ((Bool) -> Void)?) {
+        router.showScreen(segueOption: .sheet) { _ in
+            coreBuilder.signInView(onDidSignIn: onDidSignIn)
         }
     }
 
@@ -55,7 +61,38 @@ struct CoreRouter {
         }
     }
 
+    func showCreateAvatarView() {
+        router.showScreen(segueOption: .fullScreenCover) { _ in
+            coreBuilder.createAvatarView()
+        }
+    }
+
+    func showOnboardingIntroView() {
+        router.showScreen(segueOption: .push) { router in
+            coreBuilder.onboardingIntroView(router: router)
+        }
+    }
+
+    func showOnboardingColorView() {
+        router.showScreen(segueOption: .push) { router in
+            coreBuilder.onboardingColorView(router: router)
+        }
+    }
+
+    func showOnboardingCommunityView() {
+        router.showScreen(segueOption: .push) { router in
+            coreBuilder.onboardingCommunityView(router: router)
+        }
+    }
+
+    func showOnboardingCompletedView(selectedColor: Color) {
+        router.showScreen(segueOption: .push) { router in
+            coreBuilder.onboardingCompletedView(router: router, selectedColor: selectedColor)
+        }
+    }
+
     // MARK: Modals
+
     func showPushNotificationModal(onEnablePressed: @escaping () -> Void) {
         router.showModal {
             CustomModalView(
@@ -90,7 +127,12 @@ struct CoreBuilder {
         AppView(
             viewModel: AppViewModel(interactor: interactor),
             tabBarView: tabBarView,
-            welcomeView: welcomeView
+            welcomeView: {
+                CoreRouterView { router in
+                    welcomeView(router: router)
+                }
+                .asAnyView()
+            }
         )
     }
 
@@ -102,7 +144,7 @@ struct CoreBuilder {
                     labelTitle: "Explore",
                     labelSystemImage: "eyes",
                     screenView: { _ in
-                        RouterView { router in
+                        CoreRouterView { router in
                             exploreView(router: router)
                         }
                         .asAnyView()
@@ -125,14 +167,15 @@ struct CoreBuilder {
         .asAnyView()
     }
 
-    func welcomeView() -> AnyView {
+    func welcomeView(router: Router) -> AnyView {
         WelcomeView(
-            viewModel: WelcomeViewModel(interactor: interactor),
-            signInView: signInView,
-            onboardingIntroView: onboardingIntroView,
-            onboardingColorView: onboardingColorView,
-            onboardingCommunityView: onboardingCommunityView,
-            onboardingCompletedView: onboardingCompletedView
+            viewModel: WelcomeViewModel(
+                interactor: interactor,
+                router: CoreRouter(
+                    router: router,
+                    coreBuilder: self
+                )
+            )
         )
         .asAnyView()
     }
@@ -151,9 +194,9 @@ struct CoreBuilder {
         .asAnyView()
     }
 
-    func categoryListView(delegate: CategoryListViewDelegate) -> AnyView {
+    func categoryListView(router: Router, delegate: CategoryListViewDelegate) -> AnyView {
         CategoryListView(
-            viewModel: CategoryListViewModel(interactor: interactor),
+            viewModel: CategoryListViewModel(interactor: interactor, router: CoreRouter(router: router, coreBuilder: self)),
             delegate: delegate
         )
         .asAnyView()
@@ -243,34 +286,41 @@ struct CoreBuilder {
         .asAnyView()
     }
 
-    func onboardingIntroView(onNavigate: @escaping (NavigationOnboardingPathOption) -> Void) -> AnyView {
+    func onboardingIntroView(router: Router) -> AnyView {
         OnboardingIntroView(
-            viewModel: OnboardingIntroViewModel(interactor: interactor),
-            onNavigate: onNavigate
+            viewModel: OnboardingIntroViewModel(
+                interactor: interactor,
+                router: CoreRouter(router: router, coreBuilder: self)
+            )
         )
         .asAnyView()
     }
 
-    func onboardingCommunityView(onNavigate: @escaping (NavigationOnboardingPathOption) -> Void) -> AnyView {
+    func onboardingCommunityView(router: Router) -> AnyView {
         OnboardingCommunityView(
-            viewModel: OnboardingCommunityViewModel(interactor: interactor),
-            onNavigate: onNavigate
+            viewModel: OnboardingCommunityViewModel(
+                interactor: interactor,
+                router: CoreRouter(router: router, coreBuilder: self)
+            )
         )
         .asAnyView()
     }
 
-    func onboardingColorView(onNavigate: @escaping (NavigationOnboardingPathOption) -> Void) -> AnyView {
+    func onboardingColorView(router: Router) -> AnyView {
         OnboardingColorView(
-            viewModel: OnboardingColorViewModel(interactor: interactor),
-            onNavigate: onNavigate
+            viewModel: OnboardingColorViewModel(
+                interactor: interactor,
+                router: CoreRouter(router: router, coreBuilder: self)
+            )
         )
         .asAnyView()
     }
 
-    func onboardingCompletedView(selectedColor: Color = .accentColor) -> AnyView {
+    func onboardingCompletedView(router: Router, selectedColor: Color = .accentColor) -> AnyView {
         OnboardingCompletedView(
             viewModel: OnboardingCompletedViewModel(
                 interactor: interactor,
+                router: CoreRouter(router: router, coreBuilder: self),
                 selectedColor: selectedColor
             )
         )
