@@ -8,25 +8,25 @@
 import SwiftUI
 
 struct ProfileView: View {
-    @State var viewModel: ProfileViewModel
+    @State var presenter: ProfilePresenter
 
     var body: some View {
         List {
             Section {
                 Circle()
-                    .fill(viewModel.currentUser?.profileColor ?? .accent)
+                    .fill(presenter.currentUser?.profileColor ?? .accent)
                     .frame(width: 100, height: 100)
                     .frame(maxWidth: .infinity)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Profile color")
-                    .accessibilityValue(viewModel.currentUser?.profileColorHex ?? "Accent")
+                    .accessibilityValue(presenter.currentUser?.profileColorHex ?? "Accent")
                     .accessibilityIdentifier(AccessibilityID.Profile.color)
             }
             .removeListRowFormatting()
 
             Section {
-                if viewModel.currentUserAvatars.isEmpty {
-                    if viewModel.isLoading {
+                if presenter.currentUserAvatars.isEmpty {
+                    if presenter.isLoading {
                         ProgressView()
                             .removeListRowFormatting()
                             .frame(maxWidth: .infinity)
@@ -37,18 +37,18 @@ struct ProfileView: View {
                             .frame(maxWidth: .infinity)
                     }
                 } else {
-                    ForEach(viewModel.currentUserAvatars, id: \.self) { avatar in
+                    ForEach(presenter.currentUserAvatars, id: \.self) { avatar in
                         CustomListCellView(
                             avatarName: avatar.name,
                             avatarDescription: nil,
                             imageName: avatar.profileImageName
                         )
                         .styledButton(.pressable) {
-                            viewModel.onAvatarPressed(avatar: avatar)
+                            presenter.onAvatarPressed(avatar: avatar)
                         }
                         .accessibilityIdentifier(AccessibilityID.Profile.avatar(avatar.avatarId))
                     }
-                    .onDelete(perform: viewModel.onDeleteAvatar)
+                    .onDelete(perform: presenter.onDeleteAvatar)
                     .removeListRowFormatting()
                 }
             } header: {
@@ -60,7 +60,7 @@ struct ProfileView: View {
                         .font(.title2)
                         .foregroundStyle(.accent)
                         .tappableBackground()
-                        .styledButton(action: viewModel.onNewAvatarButtonPressed)
+                        .styledButton(action: presenter.onNewAvatarButtonPressed)
                         .accessibilityLabel("Create avatar")
                         .accessibilityIdentifier(AccessibilityID.Profile.createAvatar)
                 }
@@ -76,14 +76,14 @@ struct ProfileView: View {
             }
         }
         .task {
-            await viewModel.loadData()
+            await presenter.loadData()
         }
     }
 
     private var settingsButton: some View {
         Image(systemName: "gear")
             .font(.headline)
-            .styledButton(action: viewModel.onSettingsButtonPressed)
+            .styledButton(action: presenter.onSettingsButtonPressed)
             .accessibilityLabel("Settings")
             .accessibilityIdentifier(AccessibilityID.Profile.settings)
     }
@@ -113,7 +113,7 @@ struct ProfileView: View {
                 .foregroundStyle(.accent)
                 .clipShape(Capsule())
                 .padding(.top, 8)
-                .styledButton(.pressable, action: viewModel.onNewAvatarButtonPressed)
+                .styledButton(.pressable, action: presenter.onNewAvatarButtonPressed)
                 .accessibilityIdentifier(AccessibilityID.Profile.emptyCreate)
         }
     }

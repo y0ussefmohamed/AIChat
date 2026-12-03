@@ -8,11 +8,11 @@
 import SwiftUI
 
 struct WelcomeView: View {
-    @State var viewModel: WelcomeViewModel
+    @State var presenter: WelcomePresenter
 
     var body: some View {
         VStack {
-            ImageLoaderView(imageUrlString: viewModel.imageName)
+            ImageLoaderView(imageUrlString: presenter.imageName)
                 .ignoresSafeArea()
 
             titleSection
@@ -44,7 +44,7 @@ extension WelcomeView {
 
     private var ctaButtons: some View {
         VStack {
-            Button(action: viewModel.onGetStartedPressed) {
+            Button(action: presenter.onGetStartedPressed) {
                 Text("Get Started")
                     .callToActionButton()
             }
@@ -58,7 +58,7 @@ extension WelcomeView {
                 .padding(8)
                 .tappableBackground()
                 .styledButton {
-                    viewModel.onSignInPressed()
+                    presenter.onSignInPressed()
                 }
                 .accessibilityIdentifier(AccessibilityID.Welcome.signIn)
         }
@@ -71,7 +71,7 @@ extension WelcomeView {
             }
             .accessibilityIdentifier(AccessibilityID.Welcome.terms)
             .simultaneousGesture(TapGesture().onEnded {
-                viewModel.onTermsOfServicePressed()
+                presenter.onTermsOfServicePressed()
             })
 
             Circle()
@@ -82,7 +82,7 @@ extension WelcomeView {
             }
             .accessibilityIdentifier(AccessibilityID.Welcome.privacy)
             .simultaneousGesture(TapGesture().onEnded {
-                viewModel.onPrivacyPolicyPressed()
+                presenter.onPrivacyPolicyPressed()
             })
         }
     }

@@ -1,5 +1,5 @@
 //
-//  SettingsViewModel.swift
+//  SettingsPresenter.swift
 //  AIChat
 //
 //  Created by Youssef Mohamed on 04/03/2026.
@@ -9,17 +9,8 @@ import SwiftUI
 import SwiftfulUtilities
 
 @MainActor
-protocol SettingsRouter {
-    func showCreateAccountView()
-    func showRatingModal(onYesPressed: @escaping () -> Void)
-    func showAlert(alert: AnyAppAlert)
-    func dismissScreen()
-}
-extension CoreRouter: SettingsRouter { }
-
-@MainActor
 @Observable
-class SettingsViewModel {
+class SettingsPresenter {
     private let interactor: SettingsInteractor
     private let router: SettingsRouter
 
@@ -125,7 +116,7 @@ class SettingsViewModel {
     }
 }
 
-extension SettingsViewModel {
+extension SettingsPresenter {
     enum SettingsViewEvent: LoggableEvent {
         case signOutStart, signOutSuccess, signOutFail(error: Error)
         case createAccountPressed

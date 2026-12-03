@@ -1,5 +1,5 @@
 //
-//  OnboardingIntroViewModel.swift
+//  OnboardingIntroPresenter.swift
 //  AIChat
 //
 //  Created by Youssef Mohamed on 05/03/2026.
@@ -8,15 +8,8 @@
 import SwiftUI
 
 @MainActor
-protocol OnboardingIntroRouter {
-    func showOnboardingCommunityView()
-    func showOnboardingColorView()
-}
-extension CoreRouter: OnboardingIntroRouter { }
-
-@MainActor
 @Observable
-class OnboardingIntroViewModel {
+class OnboardingIntroPresenter {
     private let interactor: OnboardingIntroInteractor
     private let router: OnboardingIntroRouter
 
@@ -35,7 +28,7 @@ class OnboardingIntroViewModel {
     }
 }
 
-extension OnboardingIntroViewModel {
+extension OnboardingIntroPresenter {
     enum OnboardingIntroViewEvent: LoggableEvent {
         case continueButtonPressed
 

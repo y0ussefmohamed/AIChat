@@ -14,18 +14,18 @@ import SwiftUI
 /// Each row uses a `ViewBuilder` wrapper to fetch these models and own its loading state and tasks.
 
 struct UserChatsView: View {
-    @State var viewModel: UserChatsViewModel
+    @State var presenter: UserChatsPresenter
     @Binding var selectedTab: AppTap
     var chatRowCellView: (ChatRowCellViewDelegate) -> AnyView
 
     var body: some View {
         List {
-            if viewModel.isLoading {
+            if presenter.isLoading {
                 loadingView
-            } else if viewModel.chats.isEmpty {
+            } else if presenter.chats.isEmpty {
                 emptyChatsView
             } else {
-                if !viewModel.recentAvatars.isEmpty {
+                if !presenter.recentAvatars.isEmpty {
                     recentsSection
                 }
 
@@ -36,7 +36,7 @@ struct UserChatsView: View {
         .screenAppearAnalytics(viewName: "UserChatsView")
         .navigationTitle("Chats")
         .task {
-            await viewModel.loadData()
+            await presenter.loadData()
         }
     }
 
@@ -110,7 +110,7 @@ struct UserChatsView: View {
                 .padding(.vertical, 12)
                 .background(Color.accentColor, in: Capsule())
                 .styledButton {
-                    viewModel.onExploreAvatarsPressed()
+                    presenter.onExploreAvatarsPressed()
                     selectedTab = .explore
                 }
                 .accessibilityIdentifier(AccessibilityID.Chats.explore)
@@ -126,11 +126,11 @@ struct UserChatsView: View {
         Section {
             ScrollView(.horizontal) {
                 LazyHStack(spacing: 8) {
-                    ForEach(viewModel.recentAvatars, id: \.self) { avatar in
+                    ForEach(presenter.recentAvatars, id: \.self) { avatar in
                         if let imageName = avatar.profileImageName, let name = avatar.name {
                             RecentsCellView(imageName: imageName, name: name)
                             .styledButton(.pressable) {
-                                viewModel.onRecentsAvatarTap(avatarId: avatar.avatarId)
+                                presenter.onRecentsAvatarTap(avatarId: avatar.avatarId)
                             }
                             .accessibilityIdentifier(AccessibilityID.Chats.recent(avatar.avatarId))
                         }
@@ -149,7 +149,7 @@ struct UserChatsView: View {
 
     private var chatsSection: some View {
         Section {
-            ForEach(viewModel.chats) { chat in
+            ForEach(presenter.chats) { chat in
                 /// use a ViewBuilder wrapper when the view of the for loop depends on its items (the chat item in our case)
                 chatRowCellView(
                     ChatRowCellViewDelegate(
@@ -158,7 +158,7 @@ struct UserChatsView: View {
                     )
                 )
                 .styledButton {
-                    viewModel.onRowTap(for: chat)
+                    presenter.onRowTap(for: chat)
                 }
                 .accessibilityIdentifier(AccessibilityID.Chats.row(chat.id))
                 .removeListRowFormatting()

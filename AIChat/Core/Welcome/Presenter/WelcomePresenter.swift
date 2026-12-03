@@ -1,5 +1,5 @@
 //
-//  WelcomeViewModel.swift
+//  WelcomePresenter.swift
 //  AIChat
 //
 //  Created by Youssef Mohamed on 04/03/2026.
@@ -8,15 +8,8 @@
 import SwiftUI
 
 @MainActor
-protocol WelcomeRouter {
-    func showSignInSheet(onDidSignIn: ((Bool) -> Void)?)
-    func showOnboardingIntroView()
-}
-extension CoreRouter: WelcomeRouter {}
-
-@MainActor
 @Observable
-class WelcomeViewModel {
+class WelcomePresenter {
     private let interactor: WelcomeInteractor
     private let router: WelcomeRouter
     let imageName: String
@@ -55,7 +48,7 @@ class WelcomeViewModel {
     }
 }
 
-extension WelcomeViewModel {
+extension WelcomePresenter {
     enum WelcomeViewEvent: LoggableEvent {
         case getStartedPressed
         case signInPressed

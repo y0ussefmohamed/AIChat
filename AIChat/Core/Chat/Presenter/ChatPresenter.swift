@@ -1,5 +1,5 @@
 //
-//  ChatViewModel.swift
+//  ChatPresenter.swift
 //  AIChat
 //  Created by Youssef Mohamed on 12/03/2026.
 //
@@ -7,17 +7,8 @@
 import SwiftUI
 
 @MainActor
-protocol ChatRouter {
-    func showDialog(dialog: AnyAppAlert)
-    func showProfileModal(avatar: Avatar)
-    func showAlert(alert: AnyAppAlert)
-    func dismissScreen()
-}
-extension CoreRouter: ChatRouter { }
-
-@MainActor
 @Observable
-class ChatViewModel {
+class ChatPresenter {
     // Dependencies and fixed inputs
     private let interactor: ChatInteractor
     private let router: ChatRouter
@@ -28,7 +19,7 @@ class ChatViewModel {
     private var hasLoadedMessages = false
     private var isUserInThisScreen = false
 
-    // State the view can read, but only the view model can change
+    // State the view can read, but only the presenter can change
     private(set) var chat: Chat?
     private(set) var chatMessages: [ChatMessage] = []
     private(set) var avatar: Avatar?
@@ -336,7 +327,7 @@ class ChatViewModel {
 }
 
 
-extension ChatViewModel {
+extension ChatPresenter {
     enum ChatViewEvent: LoggableEvent {
         case loadAvatarStart, loadAvatarSuccess(avatar: Avatar?), loadAvatarFail(error: Error)
         case loadChatStart, loadChatSuccess(chat: Chat?), loadChatFail(error: Error)

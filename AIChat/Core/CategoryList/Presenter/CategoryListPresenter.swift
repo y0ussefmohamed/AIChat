@@ -1,5 +1,5 @@
 //
-//  CategoryListViewModel.swift
+//  CategoryListPresenter.swift
 //  AIChat
 //
 //  Created by Youssef Mohamed on 14/03/2026.
@@ -8,15 +8,8 @@
 import SwiftUI
 
 @MainActor
-protocol CategoryListRouter {
-    func showAlert(alert: AnyAppAlert)
-    func showChatView(avatarId: String)
-}
-extension CoreRouter: CategoryListRouter { }
-
-@MainActor
 @Observable
-class CategoryListViewModel {
+class CategoryListPresenter {
     private let interactor: CategoryListInteractor
     private let router: CategoryListRouter
 
@@ -54,7 +47,7 @@ class CategoryListViewModel {
     }
 }
 
-extension CategoryListViewModel {
+extension CategoryListPresenter {
     enum CategoryListEvent: LoggableEvent {
         case loadAvatarStart, loadAvatarSuccess, loadAvatarFail(error: Error)
         case avatarPressed(avatar: Avatar)

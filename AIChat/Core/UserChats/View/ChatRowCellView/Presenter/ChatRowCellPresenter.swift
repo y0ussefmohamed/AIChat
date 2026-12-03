@@ -1,5 +1,5 @@
 //
-//  ChatRowCellViewModel.swift
+//  ChatRowCellPresenter.swift
 //  AIChat
 //
 
@@ -12,7 +12,7 @@ struct ChatRowCellViewDelegate {
 
 @Observable
 @MainActor
-class ChatRowCellViewModel {
+class ChatRowCellPresenter {
     private let interactor: ChatRowCellInteractor
 
     private let chatId: String
@@ -85,7 +85,7 @@ class ChatRowCellViewModel {
 
 // MARK: - Events
 
-extension ChatRowCellViewModel {
+extension ChatRowCellPresenter {
     enum ChatRowCellViewEvent: LoggableEvent {
         case loadAvatarFail(error: Error)
         case streamLastMessageFail(error: Error)

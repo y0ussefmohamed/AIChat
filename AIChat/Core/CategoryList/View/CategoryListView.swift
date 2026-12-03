@@ -13,7 +13,7 @@ struct CategoryListViewDelegate {
 }
 
 struct CategoryListView: View {
-    @State var viewModel: CategoryListViewModel
+    @State var presenter: CategoryListPresenter
     var delegate: CategoryListViewDelegate
 
     var body: some View {
@@ -27,7 +27,7 @@ struct CategoryListView: View {
             .accessibilityIdentifier(AccessibilityID.Category.title)
             .removeListRowFormatting()
 
-            if viewModel.isLoading {
+            if presenter.isLoading {
                 ForEach(0..<5, id: \.self) { _ in
                     CustomListCellView(
                         avatarName: "Loading Name",
@@ -38,15 +38,15 @@ struct CategoryListView: View {
                     .removeListRowFormatting()
                 }
             } else {
-                if !viewModel.avatars.isEmpty {
-                    ForEach(viewModel.avatars, id: \.self) { avatar in
+                if !presenter.avatars.isEmpty {
+                    ForEach(presenter.avatars, id: \.self) { avatar in
                         CustomListCellView(
                             avatarName: avatar.name,
                             avatarDescription: avatar.characterDescription,
                             imageName: avatar.profileImageName
                         )
                         .styledButton(.highlighted) {
-                            viewModel.onRowTap(avatar.avatarId)
+                            presenter.onRowTap(avatar.avatarId)
                         }
                         .accessibilityIdentifier(AccessibilityID.Category.avatar(avatar.avatarId))
                         .removeListRowFormatting()
@@ -65,7 +65,7 @@ struct CategoryListView: View {
         }
         .accessibilityIdentifier(AccessibilityID.Category.list)
         .task {
-            await viewModel.loadCategoryAvatars(category: delegate.category)
+            await presenter.loadCategoryAvatars(category: delegate.category)
         }
         .screenAppearAnalytics(viewName: "CategoryListView")
         .ignoresSafeArea()

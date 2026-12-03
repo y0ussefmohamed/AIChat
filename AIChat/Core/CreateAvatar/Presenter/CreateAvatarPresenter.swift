@@ -1,5 +1,5 @@
 //
-//  CreateAvatarViewModel.swift
+//  CreateAvatarPresenter.swift
 //  AIChat
 //
 //  Created by Youssef Mohamed on 12/03/2026.
@@ -8,15 +8,8 @@
 import SwiftUI
 
 @MainActor
-protocol CreateAvatarRouter {
-    func dismissScreen()
-    func showAlert(alert: AnyAppAlert)
-}
-extension CoreRouter: CreateAvatarRouter { }
-
-@MainActor
 @Observable
-class CreateAvatarViewModel {
+class CreateAvatarPresenter {
     private let interactor: CreateAvatarInteractor
     private let router: CreateAvatarRouter
     private let onDidCreateAvatar: (() -> Void)?
@@ -110,7 +103,7 @@ class CreateAvatarViewModel {
     }
 }
 
-extension CreateAvatarViewModel {
+extension CreateAvatarPresenter {
     enum CreateAvatarViewEvent: LoggableEvent {
         case backButtonPressed
         case generateImageStart(prompt: String), generateImageSuccess, generateImageFail(error: Error)

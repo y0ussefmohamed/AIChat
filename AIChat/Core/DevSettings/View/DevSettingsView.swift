@@ -9,24 +9,24 @@ import SwiftUI
 import SwiftfulUtilities
 
 struct DevSettingsView: View {
-    @State var viewModel: DevSettingsViewModel
+    @State var presenter: DevSettingsPresenter
 
     var body: some View {
         List {
             Section {
-                Toggle("CreateAccountTest", isOn: $viewModel.createAccountTest)
+                Toggle("CreateAccountTest", isOn: $presenter.createAccountTest)
                     .accessibilityIdentifier(AccessibilityID.DeveloperSettings.createAccount)
-                    .onChange(of: viewModel.createAccountTest) { _, newValue in
-                        viewModel.updateCreateAccountTest(to: newValue)
+                    .onChange(of: presenter.createAccountTest) { _, newValue in
+                        presenter.updateCreateAccountTest(to: newValue)
                     }
 
-                Toggle("OnboardingCommunityTest", isOn: $viewModel.onboardingCommunityTest)
+                Toggle("OnboardingCommunityTest", isOn: $presenter.onboardingCommunityTest)
                     .accessibilityIdentifier(AccessibilityID.DeveloperSettings.community)
-                    .onChange(of: viewModel.onboardingCommunityTest) { _, newValue in
-                        viewModel.updateOnboardingCommunityTest(to: newValue)
+                    .onChange(of: presenter.onboardingCommunityTest) { _, newValue in
+                        presenter.updateOnboardingCommunityTest(to: newValue)
                     }
 
-                Picker("CategoryRowTest", selection: $viewModel.categoryRowTest) {
+                Picker("CategoryRowTest", selection: $presenter.categoryRowTest) {
                     ForEach(CategoryRowTestOption.allCases, id: \.self) { option in
                         Text(option.rawValue.capitalized)
                             .accessibilityIdentifier(AccessibilityID.DeveloperSettings.categoryOption(option.rawValue))
@@ -34,17 +34,17 @@ struct DevSettingsView: View {
                     }
                 }
                 .accessibilityIdentifier(AccessibilityID.DeveloperSettings.categoryRow)
-                .accessibilityValue(viewModel.categoryRowTest.rawValue)
-                .onChange(of: viewModel.categoryRowTest) { _, newValue in
-                    viewModel.updateCategoryRowTest(to: newValue)
+                .accessibilityValue(presenter.categoryRowTest.rawValue)
+                .onChange(of: presenter.categoryRowTest) { _, newValue in
+                    presenter.updateCategoryRowTest(to: newValue)
                 }
             } header: {
                 Text("AB Test Section")
             }
-            .disabled(!viewModel.canOverrideTests)
+            .disabled(!presenter.canOverrideTests)
 
             Section {
-                ForEach(viewModel.authInfo, id: \.key) { item in
+                ForEach(presenter.authInfo, id: \.key) { item in
                     itemRow(item: item)
                 }
             } header: {
@@ -52,7 +52,7 @@ struct DevSettingsView: View {
             }
 
             Section {
-                ForEach(viewModel.currentUserInfo, id: \.key) { item in
+                ForEach(presenter.currentUserInfo, id: \.key) { item in
                     itemRow(item: item)
                 }
             } header: {
@@ -60,7 +60,7 @@ struct DevSettingsView: View {
             }
 
             Section {
-                ForEach(viewModel.deviceInfo, id: \.key) { item in
+                ForEach(presenter.deviceInfo, id: \.key) { item in
                     itemRow(item: item)
                 }
             } header: {
@@ -74,14 +74,14 @@ struct DevSettingsView: View {
             ToolbarItem(placement: .cancellationAction) {
                 Image(systemName: "xmark")
                     .styledButton {
-                        viewModel.onCloseButtonPressed()
+                        presenter.onCloseButtonPressed()
                     }
                     .accessibilityLabel("Close developer settings")
                     .accessibilityIdentifier(AccessibilityID.DeveloperSettings.close)
             }
         }
         .onFirstAppear {
-            viewModel.loadActiveTests()
+            presenter.loadActiveTests()
         }
     }
 }

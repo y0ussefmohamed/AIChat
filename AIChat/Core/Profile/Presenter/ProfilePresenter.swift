@@ -1,5 +1,5 @@
 //
-//  ProfileViewModel.swift
+//  ProfilePresenter.swift
 //  AIChat
 //
 //  Created by Youssef Mohamed on 13/10/2026.
@@ -9,18 +9,9 @@ import Foundation
 import SwiftUI
 
 @MainActor
-protocol ProfileRouter {
-    func showSettingsView()
-    func showCreateAvatarView(onDidCreateAvatar: (() -> Void)?)
-    func showChatView(avatarId: String)
-    func showAlert(alert: AnyAppAlert)
-}
-extension CoreRouter: ProfileRouter {}
-
-@MainActor
 @Observable
-class ProfileViewModel {
-    /// the view model depends on this interactor, which only has the functions needed by this view model instead of several manager classes
+class ProfilePresenter {
+    /// the presenter depends on this interactor, which only has the functions needed by this presenter instead of several manager classes
     private let interactor: ProfileInteractor
     private let router: ProfileRouter
 
@@ -89,7 +80,7 @@ class ProfileViewModel {
     }
 }
 
-extension ProfileViewModel {
+extension ProfilePresenter {
     enum ProfileViewEvent: LoggableEvent {
         case loadAvatarsStart, loadAvatarsSuccess(count: Int), loadAvatarsFail(error: Error)
         case settingsButtonPressed

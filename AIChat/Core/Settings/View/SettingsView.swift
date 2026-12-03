@@ -9,7 +9,7 @@ import SwiftUI
 import SwiftfulUtilities
 
 struct SettingsView: View {
-    @State var viewModel: SettingsViewModel
+    @State var presenter: SettingsPresenter
     @State private var versionTextWidth: CGFloat = 0
 
     var body: some View {
@@ -30,17 +30,17 @@ struct SettingsView: View {
 
     private var accountSection: some View {
         Section {
-            if viewModel.isAnonymousUser {
+            if presenter.isAnonymousUser {
                 Text("Save & Backup Account")
-                    .styledButton(.plain, action: viewModel.onCreateAccountPressed)
+                    .styledButton(.plain, action: presenter.onCreateAccountPressed)
                     .accessibilityIdentifier(AccessibilityID.Settings.backup)
             } else {
-                if !viewModel.hasUserAccount {
+                if !presenter.hasUserAccount {
                     Text("No User Account Exists")
                 } else {
                     Text("Sign out")
                         .styledButton(.plain) {
-                            viewModel.onSignOutPressed()
+                            presenter.onSignOutPressed()
                         }
                         .accessibilityIdentifier(AccessibilityID.Settings.signOut)
                 }
@@ -49,7 +49,7 @@ struct SettingsView: View {
             Text("Delete Account")
                 .foregroundStyle(.red)
                 .styledButton(.plain) {
-                    viewModel.onDeleteAccountPressed()
+                    presenter.onDeleteAccountPressed()
                 }
                 .accessibilityIdentifier(AccessibilityID.Settings.deleteAccount)
         } header: {
@@ -60,18 +60,18 @@ struct SettingsView: View {
     private var purchasesSection: some View {
         Section {
             HStack {
-                Text("Account Status: \(viewModel.premiumStatus)")
+                Text("Account Status: \(presenter.premiumStatus)")
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .styledButton(.plain) {
 
                     }
                     .accessibilityIdentifier(AccessibilityID.Settings.premium)
 
-                if viewModel.isPremium {
+                if presenter.isPremium {
                     Text("Manage")
                         .badgeButtonModifier()
                         .styledButton(.pressable) {
-                            viewModel.onManagePurchasesPressed()
+                            presenter.onManagePurchasesPressed()
                         }
                         .accessibilityIdentifier(AccessibilityID.Settings.manage)
                 }
@@ -87,7 +87,7 @@ struct SettingsView: View {
             Text("Enjoy AIChat?")
                 .foregroundStyle(LinearGradient(colors: [.orange, .yellow], startPoint: .top, endPoint: .bottom))
                 .styledButton(.plain) {
-                    viewModel.onRatingsRowPressed()
+                    presenter.onRatingsRowPressed()
                 }
                 .accessibilityIdentifier(AccessibilityID.Settings.rating)
 
@@ -123,7 +123,7 @@ struct SettingsView: View {
             Text("Contact Us")
                 .foregroundStyle(.blue)
                 .styledButton(.plain) {
-                    viewModel.onContactUsPressed()
+                    presenter.onContactUsPressed()
                 }
                 .accessibilityIdentifier(AccessibilityID.Settings.contact)
         } header: {
@@ -142,7 +142,7 @@ struct SettingsView: View {
                     .foregroundStyle(.accent)
 
                 Text("For ") +
-                Text(viewModel.currentUser?.email ?? "Unknown 👀")
+                Text(presenter.currentUser?.email ?? "Unknown 👀")
                     .fontWeight(.medium)
                     .foregroundStyle(.accent)
             }

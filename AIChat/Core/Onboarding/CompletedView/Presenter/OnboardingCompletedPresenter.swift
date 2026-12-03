@@ -1,5 +1,5 @@
 //
-//  OnboardingCompletedViewModel.swift
+//  OnboardingCompletedPresenter.swift
 //  AIChat
 //
 //  Created by Youssef Mohamed on 04/03/2026.
@@ -8,14 +8,8 @@
 import SwiftUI
 
 @MainActor
-protocol OnboardingCompletedRouter {
-    func showAlert(alert: AnyAppAlert)
-}
-extension CoreRouter: OnboardingCompletedRouter { }
-
-@MainActor
 @Observable
-class OnboardingCompletedViewModel {
+class OnboardingCompletedPresenter {
     private let interactor: OnboardingCompletedInteractor
     private let router: OnboardingCompletedRouter
     let selectedColor: Color
@@ -56,7 +50,7 @@ class OnboardingCompletedViewModel {
     }
 }
 
-extension OnboardingCompletedViewModel {
+extension OnboardingCompletedPresenter {
     enum OnboardingCompletedViewEvent: LoggableEvent {
         case finishStart(colorHex: String)
         case finishSuccess(colorHex: String)

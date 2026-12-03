@@ -1,5 +1,5 @@
 //
-//  DevSettingsViewModel.swift
+//  DevSettingsPresenter.swift
 //  AIChat
 //
 //  Created by Youssef Mohamed on 04/08/2026.
@@ -9,15 +9,8 @@ import SwiftUI
 import SwiftfulUtilities
 
 @MainActor
-protocol DevSettingsRouter {
-    func dismissScreen()
-    func showAlert(alert: AnyAppAlert)
-}
-extension CoreRouter: DevSettingsRouter { }
-
-@MainActor
 @Observable
-class DevSettingsViewModel {
+class DevSettingsPresenter {
     private let interactor: DevSettingsInteractor
     private let router: DevSettingsRouter
 
@@ -108,7 +101,7 @@ class DevSettingsViewModel {
     }
 }
 
-extension DevSettingsViewModel {
+extension DevSettingsPresenter {
     enum DevSettingsViewEvent: LoggableEvent {
         case closeButtonPressed
 

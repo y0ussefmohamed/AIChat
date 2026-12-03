@@ -9,17 +9,17 @@ import SwiftUI
 import AuthenticationServices
 
 struct LinkProviderView: View {
-    @State var viewModel: LinkProviderViewModel
+    @State var presenter: LinkProviderPresenter
 
     var body: some View {
         VStack(spacing: 24) {
             viewHeader
             textFields
 
-            Text(viewModel.usageOption.ctaButtonTitle)
+            Text(presenter.usageOption.ctaButtonTitle)
                 .callToActionButton()
                 .styledButton(.pressable) {
-                    viewModel.signingActionMethod()
+                    presenter.signingActionMethod()
                 }
                 .accessibilityIdentifier(AccessibilityID.Account.submit)
 
@@ -36,13 +36,13 @@ struct LinkProviderView: View {
             }
             .padding(.vertical, 8)
 
-            SignInWithAppleButton(viewModel.usageOptionAppleLabel) { _ in
+            SignInWithAppleButton(presenter.usageOptionAppleLabel) { _ in
                 // No logic requested
             } onCompletion: { _ in
                 // No logic requested
             }
             .styledButton(.pressable) {
-                viewModel.onSignInApple()
+                presenter.onSignInApple()
             }
             .signInWithAppleButtonStyle(.black)
             .frame(height: 50)
@@ -52,15 +52,15 @@ struct LinkProviderView: View {
             Spacer()
 
             HStack(spacing: 4) {
-                Text(viewModel.usageOption == .createAccount ? "Already have an account?" : "Don't have an account?")
+                Text(presenter.usageOption == .createAccount ? "Already have an account?" : "Don't have an account?")
                     .foregroundStyle(.secondary)
 
-                Text(viewModel.usageOption == .createAccount ? "Log In" : "Create Account")
+                Text(presenter.usageOption == .createAccount ? "Log In" : "Create Account")
                     .underline()
                     .fontWeight(.bold)
                     .styledButton(.plain) {
                         withAnimation(.default) {
-                            viewModel.onSwitchModePressed()
+                            presenter.onSwitchModePressed()
                         }
                     }
                     .accessibilityIdentifier(AccessibilityID.Account.switchMode)
@@ -73,12 +73,12 @@ struct LinkProviderView: View {
 
     private var viewHeader: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(viewModel.usageOption.title)
+            Text(presenter.usageOption.title)
                 .accessibilityIdentifier(AccessibilityID.Account.title)
                 .font(.title.bold())
             VStack(alignment: .leading, spacing: 0) {
                 Text("Don't Lose Your Data!")
-                Text("Connect to an SSO Provider to \(viewModel.usageOption == .signIn ? "Sign In to" : "Save") Your Account")
+                Text("Connect to an SSO Provider to \(presenter.usageOption == .signIn ? "Sign In to" : "Save") Your Account")
             }
             .font(.subheadline)
             .foregroundStyle(.secondary)
@@ -90,10 +90,10 @@ struct LinkProviderView: View {
     private var textFields: some View {
         Group {
             VStack(spacing: 16) {
-                if viewModel.usageOption == .createAccount {
-                    CustomTextField(text: $viewModel.fullName, placeholder: "Full Name", icon: "person", accessibilityIdentifier: AccessibilityID.Account.fullName)
+                if presenter.usageOption == .createAccount {
+                    CustomTextField(text: $presenter.fullName, placeholder: "Full Name", icon: "person", accessibilityIdentifier: AccessibilityID.Account.fullName)
                 }
-                CustomTextField(text: $viewModel.email, placeholder: "Email", icon: "envelope", accessibilityIdentifier: AccessibilityID.Account.email)
+                CustomTextField(text: $presenter.email, placeholder: "Email", icon: "envelope", accessibilityIdentifier: AccessibilityID.Account.email)
                     .keyboardType(.emailAddress)
                     .autocapitalization(.none)
 
@@ -108,23 +108,23 @@ struct LinkProviderView: View {
                 .foregroundStyle(.secondary)
 
             Group {
-                if viewModel.isPasswordVisible {
-                    TextField("Password", text: $viewModel.password)
+                if presenter.isPasswordVisible {
+                    TextField("Password", text: $presenter.password)
                         .accessibilityIdentifier(AccessibilityID.Account.password)
                 } else {
-                    SecureField("Password", text: $viewModel.password)
+                    SecureField("Password", text: $presenter.password)
                         .accessibilityIdentifier(AccessibilityID.Account.password)
                 }
             }
 
             Button {
-                viewModel.isPasswordVisible.toggle()
+                presenter.isPasswordVisible.toggle()
             } label: {
-                Image(systemName: viewModel.isPasswordVisible ? "eye.slash" : "eye")
+                Image(systemName: presenter.isPasswordVisible ? "eye.slash" : "eye")
                     .foregroundStyle(.secondary)
             }
             .accessibilityIdentifier(AccessibilityID.Account.passwordVisibility)
-            .accessibilityLabel(viewModel.isPasswordVisible ? "Hide password" : "Show password")
+            .accessibilityLabel(presenter.isPasswordVisible ? "Hide password" : "Show password")
         }
         .padding()
         .background(Color(.systemGray6))

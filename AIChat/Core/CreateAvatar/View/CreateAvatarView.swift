@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct CreateAvatarView: View {
-    @State var viewModel: CreateAvatarViewModel
+    @State var presenter: CreateAvatarPresenter
 
     var body: some View {
         List {
@@ -22,7 +22,7 @@ struct CreateAvatarView: View {
         }
         .accessibilityIdentifier(AccessibilityID.CreateAvatar.list)
         .onAppear {
-            viewModel.resetForm()
+            presenter.resetForm()
         }
         .screenAppearAnalytics(viewName: "CreateAvatarView")
         .navigationTitle("Create Avatar")
@@ -38,26 +38,26 @@ struct CreateAvatarView: View {
             .foregroundStyle(.accent)
             .fontWeight(.semibold)
             .styledButton(.plain) {
-                viewModel.onBackButtonPressed()
+                presenter.onBackButtonPressed()
             }
             .accessibilityLabel("Close avatar creation")
             .accessibilityIdentifier(AccessibilityID.CreateAvatar.close)
     }
 
     private var saveButton: some View {
-        AsyncCallToActionButton(title: "Save", buttonColor: .accent, conditionToLoad: $viewModel.isSavingAvatar) {
-            if !viewModel.avatarName.isEmpty && viewModel.generatedImage != nil {
-                viewModel.onSaveButtonPressed()
+        AsyncCallToActionButton(title: "Save", buttonColor: .accent, conditionToLoad: $presenter.isSavingAvatar) {
+            if !presenter.avatarName.isEmpty && presenter.generatedImage != nil {
+                presenter.onSaveButtonPressed()
             }
         }
         .accessibilityIdentifier(AccessibilityID.CreateAvatar.save)
-        .opacity(viewModel.avatarName.isEmpty || viewModel.generatedImage == nil ? 0.6 : 1)
+        .opacity(presenter.avatarName.isEmpty || presenter.generatedImage == nil ? 0.6 : 1)
         .removeListRowFormatting()
     }
 
     private var nameSection: some View {
         Section {
-            TextField("Enter Avatar Name", text: $viewModel.avatarName)
+            TextField("Enter Avatar Name", text: $presenter.avatarName)
                 .accessibilityIdentifier(AccessibilityID.CreateAvatar.name)
         } header: {
             Text("Name Your Avatar*")
@@ -66,19 +66,19 @@ struct CreateAvatarView: View {
 
     private var attributesSection: some View {
         Section {
-            Picker(selection: $viewModel.characterOption) {
+            Picker(selection: $presenter.characterOption) {
                 ForEach(CharacterOption.allCases, id: \.self) { option in
                     Text(option.rawValue)
                         .accessibilityIdentifier(AccessibilityID.CreateAvatar.characterOption(option.rawValue))
                         .tag(option) /// to know what option is selected
                 }
             } label: {
-                Text("is \(viewModel.characterOption.prefix.lowercased()) ...")
+                Text("is \(presenter.characterOption.prefix.lowercased()) ...")
             }
             .accessibilityIdentifier(AccessibilityID.CreateAvatar.character)
-            .accessibilityValue(viewModel.characterOption.rawValue)
+            .accessibilityValue(presenter.characterOption.rawValue)
 
-            Picker(selection: $viewModel.characterAction) {
+            Picker(selection: $presenter.characterAction) {
                 ForEach(CharacterAction.allCases, id: \.self) { action in
                     Text(action.rawValue)
                         .accessibilityIdentifier(AccessibilityID.CreateAvatar.actionOption(action.rawValue))
@@ -88,9 +88,9 @@ struct CreateAvatarView: View {
                 Text("that is ...")
             }
             .accessibilityIdentifier(AccessibilityID.CreateAvatar.action)
-            .accessibilityValue(viewModel.characterAction.rawValue)
+            .accessibilityValue(presenter.characterAction.rawValue)
 
-            Picker(selection: $viewModel.characterLocation) {
+            Picker(selection: $presenter.characterLocation) {
                 ForEach(CharacterLocation.allCases, id: \.self) { location in
                     Text(location.rawValue)
                         .accessibilityIdentifier(AccessibilityID.CreateAvatar.locationOption(location.rawValue))
@@ -100,7 +100,7 @@ struct CreateAvatarView: View {
                 Text("in the ...")
             }
             .accessibilityIdentifier(AccessibilityID.CreateAvatar.location)
-            .accessibilityValue(viewModel.characterLocation.rawValue)
+            .accessibilityValue(presenter.characterLocation.rawValue)
 
         } header: {
             Text("Attributes")
@@ -111,12 +111,12 @@ struct CreateAvatarView: View {
         Section {
             HStack(alignment: .top) {
                 Group {
-                    if viewModel.isGeneratingImage != true {
+                    if presenter.isGeneratingImage != true {
                         Text("Generate Image")
                             .underline()
                             .foregroundStyle(.accent)
                             .styledButton(.plain) {
-                                viewModel.onGenerateImagePressed()
+                                presenter.onGenerateImagePressed()
                             }
                             .accessibilityIdentifier(AccessibilityID.CreateAvatar.generate)
                     } else {
@@ -132,7 +132,7 @@ struct CreateAvatarView: View {
                     .frame(width: 220, height: 220)
                     .overlay(
                         ZStack {
-                            if let generatedImage = viewModel.generatedImage {
+                            if let generatedImage = presenter.generatedImage {
                                 Image(uiImage: generatedImage)
                                     .resizable()
                                     .scaledToFill()
@@ -146,7 +146,7 @@ struct CreateAvatarView: View {
             .padding(.horizontal, 10)
             .removeListRowFormatting()
 
-            if let error = viewModel.imageGenerationError {
+            if let error = presenter.imageGenerationError {
                 Text(error)
                     .font(.footnote)
                     .foregroundStyle(.secondary)

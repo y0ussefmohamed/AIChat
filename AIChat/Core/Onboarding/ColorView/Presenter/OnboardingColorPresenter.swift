@@ -1,5 +1,5 @@
 //
-//  OnboardingColorViewModel.swift
+//  OnboardingColorPresenter.swift
 //  AIChat
 //
 //  Created by Youssef Mohamed on 05/03/2026.
@@ -8,14 +8,8 @@
 import SwiftUI
 
 @MainActor
-protocol OnboardingColorRouter {
-    func showOnboardingCompletedView(selectedColor: Color)
-}
-extension CoreRouter: OnboardingColorRouter { }
-
-@MainActor
 @Observable
-class OnboardingColorViewModel {
+class OnboardingColorPresenter {
     private let interactor: OnboardingColorInteractor
     private let router: OnboardingColorRouter
 
@@ -47,7 +41,7 @@ class OnboardingColorViewModel {
     }
 }
 
-extension OnboardingColorViewModel {
+extension OnboardingColorPresenter {
     enum OnboardingColorViewEvent: LoggableEvent {
         case continueButtonPressed(hex: String)
 

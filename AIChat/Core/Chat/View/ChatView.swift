@@ -7,11 +7,11 @@
 import SwiftUI
 
 struct ChatView: View {
-    @State var viewModel: ChatViewModel
+    @State var presenter: ChatPresenter
 
     var body: some View {
         VStack(spacing: 0) {
-            if viewModel.isLoading {
+            if presenter.isLoading {
                 loadingView
             } else {
                 scrollViewSection
@@ -19,11 +19,11 @@ struct ChatView: View {
                 textFieldSection
             }
         }
-        .navigationTitle(viewModel.isLoading ? "" : (viewModel.avatar?.name ?? ""))
+        .navigationTitle(presenter.isLoading ? "" : (presenter.avatar?.name ?? ""))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                if viewModel.isLoading {
+                if presenter.isLoading {
                     RoundedRectangle(cornerRadius: 4)
                         .fill(Color.gray.opacity(0.25))
                         .frame(width: 100, height: 16)
@@ -34,23 +34,23 @@ struct ChatView: View {
                 Image(systemName: "ellipsis")
                     .foregroundStyle(.accent)
                     .padding(8)
-                    .styledButton(action: viewModel.onEllipsisButtonPressed)
+                    .styledButton(action: presenter.onEllipsisButtonPressed)
                     .accessibilityLabel("Conversation actions")
                     .accessibilityIdentifier(AccessibilityID.Chat.actions)
             }
         }
         .screenAppearAnalytics(viewName: "ChatView")
         .task {
-            await viewModel.loadData()
+            await presenter.loadData()
         }
-        .task(id: viewModel.chat?.id) {
-            await viewModel.listenForChatMessages()
+        .task(id: presenter.chat?.id) {
+            await presenter.listenForChatMessages()
         }
         .onAppear {
-            viewModel.onAppear()
+            presenter.onAppear()
         }
         .onDisappear {
-            viewModel.onDisappear()
+            presenter.onDisappear()
         }
     }
 
@@ -116,28 +116,28 @@ struct ChatView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 24) {
-                    if viewModel.chatMessages.isEmpty {
+                    if presenter.chatMessages.isEmpty {
                         emptyChatView
                     } else {
-                        ForEach(Array(viewModel.chatMessages.enumerated()), id: \.element.id) { index, message in
-                            if let uid = viewModel.currentUserId {
-                                if viewModel.shouldShowTimestamp(for: message, at: index) {
+                        ForEach(Array(presenter.chatMessages.enumerated()), id: \.element.id) { index, message in
+                            if let uid = presenter.currentUserId {
+                                if presenter.shouldShowTimestamp(for: message, at: index) {
                                     timestampView(date: message.dateCreatedCalculated)
                                         .accessibilityIdentifier(AccessibilityID.Chat.timestamp(message.id))
                                 }
 
                                 ChatBubbleViewBuilder(
                                     isAvatar: message.authorId != uid,
-                                    imageName: viewModel.avatar?.profileImageName,
+                                    imageName: presenter.avatar?.profileImageName,
                                     message: message,
-                                    onImagePressed: viewModel.onImagePressed,
-                                    bubbleColor: viewModel.currentUser?.profileColor ?? .accent
+                                    onImagePressed: presenter.onImagePressed,
+                                    bubbleColor: presenter.currentUser?.profileColor ?? .accent
                                 )
                                 .id(message.id)
                             }
                         }
 
-                        if viewModel.isAvatarTyping {
+                        if presenter.isAvatarTyping {
                             typingIndicatorView
                         }
                     }
@@ -147,9 +147,9 @@ struct ChatView: View {
             .accessibilityIdentifier(AccessibilityID.Chat.scroll)
             .defaultScrollAnchor(.bottom)
             .safeAreaPadding(.bottom, 20)
-            .animation(.default, value: viewModel.chatMessages.count)
-            .animation(.default, value: viewModel.isAvatarTyping)
-            .onChange(of: viewModel.scrollPositionId) { _, newId in
+            .animation(.default, value: presenter.chatMessages.count)
+            .animation(.default, value: presenter.isAvatarTyping)
+            .onChange(of: presenter.scrollPositionId) { _, newId in
                 guard let newId else { return }
                 withAnimation {
                     proxy.scrollTo(newId, anchor: .bottom)
@@ -173,7 +173,7 @@ struct ChatView: View {
     private var emptyChatView: some View {
         VStack(spacing: 16) {
             ZStack {
-                if let imageName = viewModel.avatar?.profileImageName, !imageName.isEmpty {
+                if let imageName = presenter.avatar?.profileImageName, !imageName.isEmpty {
                     ImageLoaderView(imageUrlString: imageName)
                 } else {
                     Circle()
@@ -186,7 +186,7 @@ struct ChatView: View {
                 }
             }
             .styledButton {
-                viewModel.onImagePressed()
+                presenter.onImagePressed()
             }
             .accessibilityLabel("View avatar profile")
             .accessibilityIdentifier(AccessibilityID.Chat.emptyAvatar)
@@ -194,11 +194,11 @@ struct ChatView: View {
             .clipShape(Circle())
 
             VStack(spacing: 6) {
-                Text(viewModel.avatar?.name ?? "Unknown")
+                Text(presenter.avatar?.name ?? "Unknown")
                     .font(.title3)
                     .fontWeight(.semibold)
 
-                Text(viewModel.avatar?.characterDescription ?? "")
+                Text(presenter.avatar?.characterDescription ?? "")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -212,10 +212,10 @@ struct ChatView: View {
                 .padding(.vertical, 8)
                 .background(Color.accentColor, in: Capsule())
                 .styledButton(.pressable) {
-                    viewModel.onSendMessagePressed(chatStarter: "Hello \(viewModel.avatar?.name ?? "")!")
+                    presenter.onSendMessagePressed(chatStarter: "Hello \(presenter.avatar?.name ?? "")!")
                 }
                 .accessibilityIdentifier(AccessibilityID.Chat.starter)
-                .disabled(!viewModel.canSendMessage)
+                .disabled(!presenter.canSendMessage)
         }
         .padding(.horizontal, 32)
         .frame(maxWidth: .infinity)
@@ -223,7 +223,7 @@ struct ChatView: View {
     }
 
     private var textFieldSection: some View {
-        TextField("Say something...", text: $viewModel.messageTextField)
+        TextField("Say something...", text: $presenter.messageTextField)
             .accessibilityIdentifier(AccessibilityID.Chat.composer)
             .keyboardType(.alphabet)
             .autocorrectionDisabled(true)
@@ -245,10 +245,10 @@ struct ChatView: View {
                     .foregroundStyle(.accent)
                     .padding(.horizontal, 4)
                     .tappableBackground()
-                    .styledButton(.plain, action: { viewModel.onSendMessagePressed() })
+                    .styledButton(.plain, action: { presenter.onSendMessagePressed() })
                     .accessibilityLabel("Send message")
                     .accessibilityIdentifier(AccessibilityID.Chat.send)
-                    .disabled(!viewModel.canSendMessage || viewModel.messageTextField.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(!presenter.canSendMessage || presenter.messageTextField.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
             .padding(.horizontal)
             .padding(.vertical, 8)
@@ -258,7 +258,7 @@ struct ChatView: View {
     private var typingIndicatorView: some View {
         HStack {
             ZStack {
-                if let imageName = viewModel.avatar?.profileImageName, !imageName.isEmpty {
+                if let imageName = presenter.avatar?.profileImageName, !imageName.isEmpty {
                     ImageLoaderView(imageUrlString: imageName)
                 } else {
                     Rectangle().fill(.gray.opacity(0.7))

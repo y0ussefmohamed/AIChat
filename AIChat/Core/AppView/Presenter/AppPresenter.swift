@@ -1,5 +1,5 @@
 //
-//  AppViewModel.swift
+//  AppPresenter.swift
 //  AIChat
 //
 //  Created by Youssef Mohamed on 03/03/2026.
@@ -10,7 +10,7 @@ import SwiftfulUtilities
 
 @MainActor
 @Observable
-class AppViewModel {
+class AppPresenter {
     private let interactor: AppInteractor
     private var isCheckingUserStatus = false
 
@@ -78,7 +78,7 @@ class AppViewModel {
     }
 }
 
-extension AppViewModel {
+extension AppPresenter {
     enum AppViewEvent: LoggableEvent {
         case attStatus(params: [String: Any])
         case existingAuthStart, existingAuthSuccess, existingAuthFail(error: Error)

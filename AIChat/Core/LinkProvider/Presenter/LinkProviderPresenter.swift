@@ -1,5 +1,5 @@
 //
-//  LinkProviderViewModel.swift
+//  LinkProviderPresenter.swift
 //  AIChat
 //
 //  Created by Youssef Mohamed on 11/03/2026.
@@ -36,15 +36,8 @@ enum LinkProviderViewOptions: String {
 }
 
 @MainActor
-protocol LinkProviderRouter {
-    func dismissScreen()
-    func showAlert(alert: AnyAppAlert)
-}
-extension CoreRouter: LinkProviderRouter { }
-
-@MainActor
 @Observable
-class LinkProviderViewModel {
+class LinkProviderPresenter {
     private let interactor: LinkProviderInteractor
     private let router: LinkProviderRouter
     private let onDidSignIn: ((_ isNewUser: Bool) -> Void)?
@@ -148,7 +141,7 @@ class LinkProviderViewModel {
     }
 }
 
-extension LinkProviderViewModel {
+extension LinkProviderPresenter {
     enum LinkProviderViewEvent: LoggableEvent {
         case switchModePressed(to: LinkProviderViewOptions)
         case signInAppleStart, signInAppleSuccess(user: UserModel?, isNewUser: Bool), signInAppleFail(error: Error)

@@ -177,7 +177,7 @@ struct CoreBuilder {
 
     func appView() -> some View {
         AppView(
-            viewModel: AppViewModel(interactor: interactor),
+            presenter: AppPresenter(interactor: interactor),
             tabBarView: tabBarView,
             welcomeView: {
                 CoreRouterView { router in
@@ -231,7 +231,7 @@ struct CoreBuilder {
 
     func welcomeView(router: Router) -> AnyView {
         WelcomeView(
-            viewModel: WelcomeViewModel(
+            presenter: WelcomePresenter(
                 interactor: interactor,
                 router: CoreRouter(
                     router: router,
@@ -244,8 +244,8 @@ struct CoreBuilder {
 
     func exploreView(router: Router) -> AnyView {
         ExploreView(
-            viewModel:
-                ExploreViewModel(
+            presenter:
+                ExplorePresenter(
                     interactor: interactor,
                     router: CoreRouter(
                         router: router,
@@ -258,7 +258,7 @@ struct CoreBuilder {
 
     func categoryListView(router: Router, delegate: CategoryListViewDelegate) -> AnyView {
         CategoryListView(
-            viewModel: CategoryListViewModel(interactor: interactor, router: CoreRouter(router: router, coreBuilder: self)),
+            presenter: CategoryListPresenter(interactor: interactor, router: CoreRouter(router: router, coreBuilder: self)),
             delegate: delegate
         )
         .asAnyView()
@@ -266,7 +266,7 @@ struct CoreBuilder {
 
     func chatView(router: Router, avatarId: String) -> AnyView {
         ChatView(
-            viewModel: ChatViewModel(
+            presenter: ChatPresenter(
                 interactor: interactor,
                 router: CoreRouter(router: router, coreBuilder: self),
                 avatarId: avatarId
@@ -277,7 +277,7 @@ struct CoreBuilder {
 
     func createAvatarView(router: Router, onDidCreateAvatar: (() -> Void)? = nil) -> AnyView {
         CreateAvatarView(
-            viewModel: CreateAvatarViewModel(
+            presenter: CreateAvatarPresenter(
                 interactor: interactor,
                 router: CoreRouter(router: router, coreBuilder: self),
                 onDidCreateAvatar: onDidCreateAvatar
@@ -288,7 +288,7 @@ struct CoreBuilder {
 
     func profileView(router: Router) -> AnyView {
         ProfileView(
-            viewModel: ProfileViewModel(
+            presenter: ProfilePresenter(
                 interactor: interactor,
                 router: CoreRouter(
                     router: router,
@@ -301,7 +301,7 @@ struct CoreBuilder {
 
     func settingsView(router: Router) -> AnyView {
         SettingsView(
-            viewModel: SettingsViewModel(
+            presenter: SettingsPresenter(
                 interactor: interactor,
                 router: CoreRouter(
                     router: router,
@@ -314,7 +314,7 @@ struct CoreBuilder {
 
     func userChatsView(router: Router, selectedTab: Binding<AppTap>) -> AnyView {
         UserChatsView(
-            viewModel: UserChatsViewModel(
+            presenter: UserChatsPresenter(
                 interactor: interactor,
                 router: CoreRouter(
                     router: router,
@@ -329,7 +329,7 @@ struct CoreBuilder {
 
     func chatRowCellView(delegate: ChatRowCellViewDelegate) -> AnyView {
         ChatRowCellViewBuilder(
-            viewModel: ChatRowCellViewModel(
+            presenter: ChatRowCellPresenter(
                 interactor: interactor,
                 chatId: delegate.chatId,
                 avatarId: delegate.avatarId
@@ -340,7 +340,7 @@ struct CoreBuilder {
 
     func createAccountView(router: Router) -> AnyView {
         LinkProviderView(
-            viewModel: LinkProviderViewModel(
+            presenter: LinkProviderPresenter(
                 interactor: interactor,
                 router: CoreRouter(
                     router: router,
@@ -354,7 +354,7 @@ struct CoreBuilder {
 
     func signInView(router: Router, onDidSignIn: ((Bool) -> Void)?) -> AnyView {
         LinkProviderView(
-            viewModel: LinkProviderViewModel(
+            presenter: LinkProviderPresenter(
                 interactor: interactor,
                 router: CoreRouter(
                     router: router,
@@ -369,7 +369,7 @@ struct CoreBuilder {
 
     func devSettingsView(router: Router) -> AnyView {
         DevSettingsView(
-            viewModel: DevSettingsViewModel(
+            presenter: DevSettingsPresenter(
                 interactor: interactor,
                 router: CoreRouter(
                     router: router,
@@ -382,7 +382,7 @@ struct CoreBuilder {
 
     func onboardingIntroView(router: Router) -> AnyView {
         OnboardingIntroView(
-            viewModel: OnboardingIntroViewModel(
+            presenter: OnboardingIntroPresenter(
                 interactor: interactor,
                 router: CoreRouter(router: router, coreBuilder: self)
             )
@@ -392,7 +392,7 @@ struct CoreBuilder {
 
     func onboardingCommunityView(router: Router) -> AnyView {
         OnboardingCommunityView(
-            viewModel: OnboardingCommunityViewModel(
+            presenter: OnboardingCommunityPresenter(
                 interactor: interactor,
                 router: CoreRouter(router: router, coreBuilder: self)
             )
@@ -402,7 +402,7 @@ struct CoreBuilder {
 
     func onboardingColorView(router: Router) -> AnyView {
         OnboardingColorView(
-            viewModel: OnboardingColorViewModel(
+            presenter: OnboardingColorPresenter(
                 interactor: interactor,
                 router: CoreRouter(router: router, coreBuilder: self)
             )
@@ -412,7 +412,7 @@ struct CoreBuilder {
 
     func onboardingCompletedView(router: Router, selectedColor: Color = .accentColor) -> AnyView {
         OnboardingCompletedView(
-            viewModel: OnboardingCompletedViewModel(
+            presenter: OnboardingCompletedPresenter(
                 interactor: interactor,
                 router: CoreRouter(router: router, coreBuilder: self),
                 selectedColor: selectedColor

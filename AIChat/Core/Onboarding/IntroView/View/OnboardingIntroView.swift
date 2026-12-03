@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct OnboardingIntroView: View {
-    @State var viewModel: OnboardingIntroViewModel
+    @State var presenter: OnboardingIntroPresenter
 
     var body: some View {
         VStack {
@@ -43,7 +43,7 @@ struct OnboardingIntroView: View {
 extension OnboardingIntroView {
     private var ctaButton: some View {
         Button {
-            viewModel.onContinueButtonPressed()
+            presenter.onContinueButtonPressed()
         } label: {
             Text("Continue")
                 .callToActionButton()

@@ -9,7 +9,7 @@ import SwiftUI
 import SwiftfulUtilities
 
 struct AppView: View {
-    @State var viewModel: AppViewModel
+    @State var presenter: AppPresenter
     var tabBarView: () -> AnyView
     var welcomeView: () -> AnyView
 
@@ -19,7 +19,7 @@ struct AppView: View {
                 onApplicationDidAppear: nil,
                 onApplicationWillEnterForeground: { _ in
                     Task {
-                        await viewModel.checkUserStatus()
+                        await presenter.checkUserStatus()
                     }
                 },
                 onApplicationDidBecomeActive: nil,
@@ -28,7 +28,7 @@ struct AppView: View {
                 onApplicationWillTerminate: nil)
         ) {
             AppViewBuilder(
-                showTabBar: viewModel.showTabBar,
+                showTabBar: presenter.showTabBar,
                 tabbarView: {
                     tabBarView()
                 },
@@ -37,16 +37,16 @@ struct AppView: View {
             })
             .screenAppearAnalytics(viewName: "AppView")
             .task {
-                await viewModel.checkUserStatus()
+                await presenter.checkUserStatus()
             }
             .task {
-                await viewModel.showATTPromptIfNeeded()
+                await presenter.showATTPromptIfNeeded()
             }
-            .onChange(of: viewModel.showTabBar) { _, showTabBar in
+            .onChange(of: presenter.showTabBar) { _, showTabBar in
                 /// if user signedOut\deletedAccount then create a new anonymous account
                 if !showTabBar {
                     Task {
-                        await viewModel.checkUserStatus()
+                        await presenter.checkUserStatus()
                     }
                 }
             }

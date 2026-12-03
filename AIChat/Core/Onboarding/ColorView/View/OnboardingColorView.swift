@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct OnboardingColorView: View {
-    @State var viewModel: OnboardingColorViewModel
+    @State var presenter: OnboardingColorPresenter
 
     var body: some View {
         ScrollView {
@@ -18,7 +18,7 @@ struct OnboardingColorView: View {
         .screenAppearAnalytics(viewName: "OnboardingColorView")
         .navigationBarBackButtonHidden()
         .safeAreaInset(edge: .bottom, alignment: .center, spacing: 16) {
-            if let selectedColor = viewModel.selectedColor {
+            if let selectedColor = presenter.selectedColor {
                 ZStack {
                     ctaButton(selectedColor: selectedColor)
                         .background(Color(.systemBackground))
@@ -38,7 +38,7 @@ extension OnboardingColorView {
             pinnedViews: [.sectionHeaders],
             content: {
                 Section(content: {
-                    ForEach(viewModel.profileColors.indices, id: \.self) { colorIdx in
+                    ForEach(presenter.profileColors.indices, id: \.self) { colorIdx in
                         Button {
                             onColorSelected(index: colorIdx)
                         } label: {
@@ -46,14 +46,14 @@ extension OnboardingColorView {
                                 .fill(.accent)
                                 .overlay(
                                     Circle()
-                                        .fill(viewModel.profileColors[colorIdx])
-                                        .padding(viewModel.selectedColorIdx == colorIdx ? 10 : 0)
+                                        .fill(presenter.profileColors[colorIdx])
+                                        .padding(presenter.selectedColorIdx == colorIdx ? 10 : 0)
                                 )
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier(AccessibilityID.Onboarding.color(colorIdx))
-                        .accessibilityLabel(viewModel.profileColorNames[colorIdx])
-                        .accessibilityValue(viewModel.selectedColorIdx == colorIdx ? "Selected" : "Not selected")
+                        .accessibilityLabel(presenter.profileColorNames[colorIdx])
+                        .accessibilityValue(presenter.selectedColorIdx == colorIdx ? "Selected" : "Not selected")
                     }
                 }, header: {
                     Text("Select a Profile Color")
@@ -67,13 +67,13 @@ extension OnboardingColorView {
 
     private func onColorSelected(index: Int) {
         withAnimation(.bouncy) {
-            viewModel.onColorSelected(index: index)
+            presenter.onColorSelected(index: index)
         }
     }
 
     private func ctaButton(selectedColor: Color) -> some View {
         Button {
-            viewModel.onContinueButtonPressed()
+            presenter.onContinueButtonPressed()
         } label: {
             Text("Continue")
                 .callToActionButton(buttonColor: selectedColor)

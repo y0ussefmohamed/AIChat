@@ -1,5 +1,5 @@
 //
-//  ExploreViewModel.swift
+//  ExplorePresenter.swift
 //  AIChat
 //
 //  Created by Youssef Mohamed on 13/10/2026.
@@ -8,25 +8,14 @@
 import Foundation
 
 @MainActor
-protocol ExploreRouter {
-    func showCategoryListView(delegate: CategoryListViewDelegate)
-    func showChatView(avatarId: String)
-    func showDevSettings()
-    func showCreateAccountView()
-    func showPushNotificationModal(onEnablePressed: @escaping () -> Void)
-    func showAlert(alert: AnyAppAlert)
-}
-extension CoreRouter: ExploreRouter { }
-
-@MainActor
 @Observable
-class ExploreViewModel {
+class ExplorePresenter {
     private let interactor: ExploreInteractor
     private let router: ExploreRouter
 
     let categories: [CharacterOption] = CharacterOption.allCases
     
-    /// changes inside the ViewModel
+    /// changes inside the Presenter
     private(set) var featuredAvatars: [Avatar] = []
     private(set) var popularAvatars: [Avatar] = []
     private(set) var featuredDidLoad: Bool = false
@@ -162,7 +151,7 @@ class ExploreViewModel {
     }
 }
 
-extension ExploreViewModel {
+extension ExplorePresenter {
     enum ExploreViewEvent: LoggableEvent {
         case loadFeaturedStart, loadFeaturedSuccess(count: Int), loadFeaturedFail(error: Error)
         case loadPopularStart, loadPopularSuccess(count: Int), loadPopularFail(error: Error)

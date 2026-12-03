@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct OnboardingCommunityView: View {
-    @State var viewModel: OnboardingCommunityViewModel
+    @State var presenter: OnboardingCommunityPresenter
 
     var body: some View {
         ScrollView {
@@ -95,7 +95,7 @@ private extension OnboardingCommunityView {
 
     var ctaButton: some View {
         Button {
-            viewModel.onContinueButtonPressed()
+            presenter.onContinueButtonPressed()
         } label: {
             Text("Continue")
                 .callToActionButton()

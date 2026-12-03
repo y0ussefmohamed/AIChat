@@ -1,19 +1,13 @@
 //
-//  UserChatsViewModel.swift
+//  UserChatsPresenter.swift
 //  AIChat
 //
 
 import Foundation
 
 @MainActor
-protocol UserChatsRouter {
-    func showChatView(avatarId: String)
-}
-extension CoreRouter: UserChatsRouter { }
-
-@MainActor
 @Observable
-class UserChatsViewModel {
+class UserChatsPresenter {
     private let interactor: UserChatsInteractor
     private let router: UserChatsRouter
 
@@ -76,7 +70,7 @@ class UserChatsViewModel {
 
 // MARK: - Events
 
-extension UserChatsViewModel {
+extension UserChatsPresenter {
     enum UserChatsViewEvent: LoggableEvent {
         case loadChatsStart, loadChatsSuccess(count: Int), loadChatsFail(error: Error)
         case loadRecentsStart, loadRecentsSuccess(count: Int), loadRecentsFail(error: Error)

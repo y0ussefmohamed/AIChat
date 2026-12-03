@@ -10,21 +10,21 @@ import SwiftUI
 /// Fetches the avatar and observes messages needed to display one chat row.
 /// Each row owns its tasks, so SwiftUI cancels them when the row disappears.
 struct ChatRowCellViewBuilder: View {
-    @State var viewModel: ChatRowCellViewModel
+    @State var presenter: ChatRowCellPresenter
 
     var body: some View {
         ChatRowCellView(
-            imageName: viewModel.avatar?.profileImageName,
-            headline: viewModel.headline,
-            subheadline: viewModel.subheadline,
-            isNewMessage: viewModel.isNewMessage
+            imageName: presenter.avatar?.profileImageName,
+            headline: presenter.headline,
+            subheadline: presenter.subheadline,
+            isNewMessage: presenter.isNewMessage
         )
-        .redacted(reason: viewModel.isLoading ? .placeholder : [])
+        .redacted(reason: presenter.isLoading ? .placeholder : [])
         .task {
-            await viewModel.loadAvatar()
+            await presenter.loadAvatar()
         }
         .task {
-            await viewModel.streamLastMessage()
+            await presenter.streamLastMessage()
         }
     }
 }
@@ -34,21 +34,21 @@ struct ChatRowCellViewBuilder: View {
 #Preview("3 Chat Row Cells") {
     VStack {
         ChatRowCellViewBuilder(
-            viewModel: ChatRowCellViewModel(
+            presenter: ChatRowCellPresenter(
                 interactor: PreviewChatRowCellInteractor(avatarDelay: 5, messageDelay: 0.25),
                 chatId: Chat.mock.id,
                 avatarId: Avatar.mock.avatarId
             )
         )
         ChatRowCellViewBuilder(
-            viewModel: ChatRowCellViewModel(
+            presenter: ChatRowCellPresenter(
                 interactor: PreviewChatRowCellInteractor(),
                 chatId: Chat.mock.id,
                 avatarId: Avatar.mock.avatarId
             )
         )
         ChatRowCellViewBuilder(
-            viewModel: ChatRowCellViewModel(
+            presenter: ChatRowCellPresenter(
                 interactor: PreviewChatRowCellInteractor(avatar: nil, message: nil),
                 chatId: Chat.mock.id,
                 avatarId: Avatar.mock.avatarId

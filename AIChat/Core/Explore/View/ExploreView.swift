@@ -9,25 +9,25 @@ import Foundation
 import SwiftUI
 
 struct ExploreView: View {
-    @State var viewModel: ExploreViewModel
+    @State var presenter: ExplorePresenter
 
     var body: some View {
         List {
-            if viewModel.categoryRowTest == .top {
+            if presenter.categoryRowTest == .top {
                 categoryRow
             }
 
-            if viewModel.featuredDidLoad {
+            if presenter.featuredDidLoad {
                 featuredSection
             } else {
                 featuredLoadingView
             }
 
-            if viewModel.categoryRowTest == .original {
+            if presenter.categoryRowTest == .original {
                 categoryRow
             }
 
-            if viewModel.popularDidLoad {
+            if presenter.popularDidLoad {
                 popularSection
             } else {
                 popularLoadingView
@@ -44,23 +44,23 @@ struct ExploreView: View {
             }
 
             ToolbarItem(placement: .topBarTrailing) {
-                if !viewModel.popularDidLoad || !viewModel.featuredDidLoad {
+                if !presenter.popularDidLoad || !presenter.featuredDidLoad {
                     ProgressView()
                 } else {
-                    if viewModel.showNotificationButton {
+                    if presenter.showNotificationButton {
                         pushNotificationButton
                     }
                 }
             }
         })
         .task {
-            await viewModel.handleNotifications()
+            await presenter.handleNotifications()
         }
         .onFirstAppear {
-            viewModel.loadData()
+            presenter.loadData()
         }
         .onOpenURL { url in
-            viewModel.handleDeepLink(url: url)
+            presenter.handleDeepLink(url: url)
         }
     }
 }
@@ -154,14 +154,14 @@ extension ExploreView {
 
     private var featuredSection: some View {
         Section {
-            CarouselView(items: viewModel.featuredAvatars) { avatar in
+            CarouselView(items: presenter.featuredAvatars) { avatar in
                 HeroCellView(
                     imageName: avatar.profileImageName,
                     title: avatar.name,
                     subtitle: avatar.characterDescription,
                 )
                 .styledButton {
-                    viewModel.onAvatarPressed(avatar.avatarId)
+                    presenter.onAvatarPressed(avatar.avatarId)
                 }
                 .accessibilityIdentifier(AccessibilityID.Explore.featured(avatar.avatarId))
             }
@@ -190,8 +190,8 @@ extension ExploreView {
         Section {
             ScrollView(.horizontal) {
                 HStack(spacing: 12) {
-                    ForEach(viewModel.categories, id: \.self) { category in
-                        let imageName = viewModel.popularAvatars.last(
+                    ForEach(presenter.categories, id: \.self) { category in
+                        let imageName = presenter.popularAvatars.last(
                             where: {
                                 $0.characterOption == category
                             })?.profileImageName
@@ -202,7 +202,7 @@ extension ExploreView {
                                 imageName: imageName
                             )
                             .styledButton(.pressable) {
-                                viewModel.onCategoryPressed(category, imageName)
+                                presenter.onCategoryPressed(category, imageName)
                             }
                             .accessibilityIdentifier(AccessibilityID.Explore.category(category.rawValue))
                         }
@@ -224,14 +224,14 @@ extension ExploreView {
 
     private var popularSection: some View {
         Section {
-            ForEach(viewModel.popularAvatars, id: \.self) { avatar in
+            ForEach(presenter.popularAvatars, id: \.self) { avatar in
                 CustomListCellView(
                     avatarName: avatar.name,
                     avatarDescription: avatar.characterDescription,
                     imageName: avatar.profileImageName
                 )
                 .styledButton(.highlighted) {
-                    viewModel.onAvatarPressed(avatar.avatarId)
+                    presenter.onAvatarPressed(avatar.avatarId)
                 }
                 .accessibilityIdentifier(AccessibilityID.Explore.popular(avatar.avatarId))
                 .removeListRowFormatting()
@@ -245,7 +245,7 @@ extension ExploreView {
 
     @ViewBuilder
     private var categoryRow: some View {
-        if viewModel.popularDidLoad {
+        if presenter.popularDidLoad {
             categoriesSection
         } else {
             categoriesLoadingView
@@ -255,7 +255,7 @@ extension ExploreView {
     private var pushNotificationButton: some View {
         Image(systemName: "bell.fill")
             .font(.headline)
-            .styledButton(action: viewModel.onNotificationButtonPressed)
+            .styledButton(action: presenter.onNotificationButtonPressed)
             .accessibilityLabel("Notification settings")
             .accessibilityIdentifier(AccessibilityID.Explore.notifications)
     }
@@ -264,7 +264,7 @@ extension ExploreView {
         Text("DEV")
             .foregroundStyle(.blue)
             .styledButton(.plain) {
-                viewModel.onDevSettingsPressed()
+                presenter.onDevSettingsPressed()
             }
             .accessibilityIdentifier(AccessibilityID.Explore.developerSettings)
     }
