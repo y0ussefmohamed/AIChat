@@ -101,6 +101,12 @@ struct CoreRouter {
         }
     }
 
+    func showAboutView() {
+        router.showScreen(segueOption: .push) { router in
+            coreBuilder.aboutView(router: router)
+        }
+    }
+
     // MARK: Modals
 
     func showPushNotificationModal(onEnablePressed: @escaping () -> Void) {

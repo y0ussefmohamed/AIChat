@@ -96,7 +96,10 @@ struct CoreBuilder {
 
     func categoryListView(router: Router, delegate: CategoryListViewDelegate) -> AnyView {
         CategoryListView(
-            presenter: CategoryListPresenter(interactor: interactor, router: CoreRouter(router: router, coreBuilder: self)),
+            presenter: CategoryListPresenter(
+                interactor: interactor,
+                router: CoreRouter(router: router, coreBuilder: self)
+            ),
             delegate: delegate
         )
         .asAnyView()
@@ -254,6 +257,16 @@ struct CoreBuilder {
                 interactor: interactor,
                 router: CoreRouter(router: router, coreBuilder: self),
                 selectedColor: selectedColor
+            )
+        )
+        .asAnyView()
+    }
+
+    func aboutView(router: Router) -> AnyView {
+        AboutView(
+            presenter: AboutPresenter(
+                interactor: interactor,
+                router: CoreRouter(router: router, coreBuilder: self)
             )
         )
         .asAnyView()

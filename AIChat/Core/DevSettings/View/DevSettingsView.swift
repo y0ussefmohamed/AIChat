@@ -66,6 +66,14 @@ struct DevSettingsView: View {
             } header: {
                 Text("Device Info")
             }
+
+            Section {
+                Button("About Us") {
+                    presenter.onShowAboutPressed()
+                }
+            } header: {
+                Text("Show About")
+            }
         }
         .accessibilityIdentifier(AccessibilityID.DeveloperSettings.list)
         .screenAppearAnalytics(viewName: "DevSettingsView")

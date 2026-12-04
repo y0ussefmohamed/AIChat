@@ -99,6 +99,10 @@ class DevSettingsPresenter {
         interactor.trackEvent(event: DevSettingsViewEvent.closeButtonPressed)
         router.dismissScreen()
     }
+
+    func onShowAboutPressed() {
+        router.showAboutView()
+    }
 }
 
 extension DevSettingsPresenter {
