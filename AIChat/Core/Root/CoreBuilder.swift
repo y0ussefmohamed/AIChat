@@ -116,12 +116,11 @@ struct CoreBuilder {
         .asAnyView()
     }
 
-    func createAvatarView(router: Router, onDidCreateAvatar: (() -> Void)? = nil) -> AnyView {
+    func createAvatarView(router: Router) -> AnyView {
         CreateAvatarView(
             presenter: CreateAvatarPresenter(
                 interactor: interactor,
-                router: CoreRouter(router: router, coreBuilder: self),
-                onDidCreateAvatar: onDidCreateAvatar
+                router: CoreRouter(router: router, coreBuilder: self)
             )
         )
         .asAnyView()

@@ -9,8 +9,8 @@ import Foundation
 
 @MainActor
 protocol ProfileRouter {
-    func showSettingsView()
-    func showCreateAvatarView(onDidCreateAvatar: (() -> Void)?)
+    func showSettingsView(onDismiss: (@MainActor () -> Void)?)
+    func showCreateAvatarView(onDismiss: (@MainActor () -> Void)?)
     func showChatView(avatarId: String)
     func showAlert(alert: AnyAppAlert)
 }

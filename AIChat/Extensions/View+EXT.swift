@@ -62,17 +62,6 @@ extension View {
             .cornerRadius(10)
     }
 
-    func showCustomAlert(alert: Binding<AnyAppAlert?>) -> some View {
-        self
-            .alert(alert.wrappedValue?.title ?? "", isPresented: Binding(ifNotNil: alert)) {
-                alert.wrappedValue?.buttons()
-            } message: {
-                if let subtitle = alert.wrappedValue?.subtitle {
-                    Text(subtitle)
-                }
-            }
-    }
-
     @ViewBuilder
     func ifSatisfiedCondition(_ satisfyCondtion: Bool, action: (Self) -> some View) -> some View {
         if satisfyCondtion {
@@ -80,20 +69,6 @@ extension View {
         } else {
             self
         }
-    }
-
-    func showModal<Content: View>(
-        isPresented: Binding<Bool>,
-        transition: AnyTransition = .slide,
-        @ViewBuilder content: @escaping () -> Content
-    ) -> some View {
-        self
-            .overlay {
-                ModalSupportView(showProfileModal: isPresented) {
-                    content()
-                        .transition(transition)
-                }
-            }
     }
 
     func shimmering() -> some View {

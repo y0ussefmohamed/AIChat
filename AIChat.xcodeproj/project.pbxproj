@@ -1069,7 +1069,7 @@
 			repositoryURL = "https://github.com/y0ussefmohamed/JoeRouting.git";
 			requirement = {
 				kind = exactVersion;
-				version = 1.0.0;
+				version = 1.0.1;
 			};
 		};
 		C9A7FB4C2F60F17300385A5E /* XCRemoteSwiftPackageReference "SwiftfulUtilities" */ = {

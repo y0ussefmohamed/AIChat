@@ -59,8 +59,8 @@ struct CoreRouter {
         }
     }
 
-    func showSettingsView() {
-        router.showScreen(segueOption: .sheet) { router in
+    func showSettingsView(onDismiss: (@MainActor () -> Void)? = nil) {
+        router.showScreen(segueOption: .sheet, onDismiss: onDismiss) { router in
             coreBuilder.settingsView(router: router)
         }
     }
@@ -71,9 +71,9 @@ struct CoreRouter {
         }
     }
 
-    func showCreateAvatarView(onDidCreateAvatar: (() -> Void)? = nil) {
-        router.showScreen(segueOption: .fullScreenCover) { router in
-            coreBuilder.createAvatarView(router: router, onDidCreateAvatar: onDidCreateAvatar)
+    func showCreateAvatarView(onDismiss: (@MainActor () -> Void)? = nil) {
+        router.showScreen(segueOption: .fullScreenCover, onDismiss: onDismiss) { router in
+            coreBuilder.createAvatarView(router: router)
         }
     }
 

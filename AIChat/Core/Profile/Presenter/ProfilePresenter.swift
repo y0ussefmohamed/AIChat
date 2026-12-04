@@ -15,7 +15,7 @@ class ProfilePresenter {
     private let interactor: ProfileInteractor
     private let router: ProfileRouter
 
-    private(set) var currentUser: UserModel?
+    var currentUser: UserModel? { interactor.currentUser }
     private(set) var currentUserAvatars: [Avatar] = []
 
     var isLoading: Bool = false
@@ -26,8 +26,6 @@ class ProfilePresenter {
     }
 
     func loadData() async {
-        self.currentUser = interactor.currentUser
-
         isLoading = true
         if let userId = currentUser?.userId {
             interactor.trackEvent(event: ProfileViewEvent.loadAvatarsStart)
@@ -44,7 +42,11 @@ class ProfilePresenter {
 
     func onSettingsButtonPressed() {
         interactor.trackEvent(event: ProfileViewEvent.settingsButtonPressed)
-        router.showSettingsView()
+        router.showSettingsView { [weak self] in
+            Task {
+                await self?.loadData()
+            }
+        }
     }
 
     func onNewAvatarButtonPressed() {

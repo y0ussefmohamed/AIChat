@@ -12,7 +12,6 @@ import SwiftUI
 class CreateAvatarPresenter {
     private let interactor: CreateAvatarInteractor
     private let router: CreateAvatarRouter
-    private let onDidCreateAvatar: (() -> Void)?
 
     private(set) var isGeneratingImage: Bool?
     private(set) var generatedImage: UIImage?
@@ -24,10 +23,9 @@ class CreateAvatarPresenter {
     var characterAction: CharacterAction = .default
     var characterLocation: CharacterLocation = .default
 
-    init(interactor: CreateAvatarInteractor, router: CreateAvatarRouter, onDidCreateAvatar: (() -> Void)?) {
+    init(interactor: CreateAvatarInteractor, router: CreateAvatarRouter) {
         self.interactor = interactor
         self.router = router
-        self.onDidCreateAvatar = onDidCreateAvatar
     }
 
     func onBackButtonPressed() {
@@ -84,7 +82,6 @@ class CreateAvatarPresenter {
                 try await interactor.createAvatar(avatar: avatar, image: generatedImage)
                 interactor.trackEvent(event: CreateAvatarViewEvent.saveAvatarSuccess(avatar: avatar))
 
-                onDidCreateAvatar?()
                 router.dismissScreen()
             } catch {
                 interactor.trackEvent(event: CreateAvatarViewEvent.saveAvatarFail(error: error))
