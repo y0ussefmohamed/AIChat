@@ -11,4 +11,4 @@ import SwiftUI
 protocol OnboardingColorRouter {
     func showOnboardingCompletedView(selectedColor: Color)
 }
-extension CoreRouter: OnboardingColorRouter { }
+extension OnboardingRouter: OnboardingColorRouter { }

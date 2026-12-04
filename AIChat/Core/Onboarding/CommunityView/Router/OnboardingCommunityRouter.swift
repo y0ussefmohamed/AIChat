@@ -11,4 +11,4 @@ import Foundation
 protocol OnboardingCommunityRouter {
     func showOnboardingColorView()
 }
-extension CoreRouter: OnboardingCommunityRouter { }
+extension OnboardingRouter: OnboardingCommunityRouter { }

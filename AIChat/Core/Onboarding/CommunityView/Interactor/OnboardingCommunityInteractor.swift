@@ -11,4 +11,4 @@ import Foundation
 protocol OnboardingCommunityInteractor {
     func trackEvent(event: any LoggableEvent)
 }
-extension CoreInteractor: OnboardingCommunityInteractor {}
+extension OnboardingInteractor: OnboardingCommunityInteractor {}

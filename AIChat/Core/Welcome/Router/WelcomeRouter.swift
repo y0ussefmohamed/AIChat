@@ -12,4 +12,4 @@ protocol WelcomeRouter {
     func showSignInSheet(onDidSignIn: ((Bool) -> Void)?)
     func showOnboardingIntroView()
 }
-extension CoreRouter: WelcomeRouter { }
+extension OnboardingRouter: WelcomeRouter { }

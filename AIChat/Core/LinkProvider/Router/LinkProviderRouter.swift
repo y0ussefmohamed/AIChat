@@ -13,3 +13,4 @@ protocol LinkProviderRouter {
     func showAlert(alert: AnyAppAlert)
 }
 extension CoreRouter: LinkProviderRouter { }
+extension OnboardingRouter: LinkProviderRouter { }

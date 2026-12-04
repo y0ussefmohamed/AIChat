@@ -92,10 +92,10 @@ extension WelcomeView {
     let container = DevPreview.shared.container
     let logManager = LogManager(services: [ConsoleService()])
     container.register(LogManager.self, service: logManager)
-    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
+    let builder = OnboardingBuilder(interactor: OnboardingInteractor(container: container))
 
-    return CoreRouterView { router in
-        coreBuilder.welcomeView(router: router)
+    return GlobalRouterView { router in
+        builder.welcomeView(router: router)
     }
     .previewEnvironment()
     .environment(logManager)

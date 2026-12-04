@@ -57,10 +57,10 @@ extension OnboardingIntroView {
     let logManager = LogManager(services: [ConsoleService()])
     container.register(LogManager.self, service: logManager)
     container.register(ABTestManager.self, service: ABTestManager(service: MockABTestService(onboardingCommunityTest: false)))
-    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
+    let builder = OnboardingBuilder(interactor: OnboardingInteractor(container: container))
 
-    return CoreRouterView { router in
-        coreBuilder.onboardingIntroView(router: router)
+    return GlobalRouterView { router in
+        builder.onboardingIntroView(router: router)
     }
     .previewEnvironment()
     .environment(logManager)
@@ -71,10 +71,10 @@ extension OnboardingIntroView {
     let logManager = LogManager(services: [ConsoleService()])
     container.register(LogManager.self, service: logManager)
     container.register(ABTestManager.self, service: ABTestManager(service: MockABTestService(onboardingCommunityTest: true)))
-    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
+    let builder = OnboardingBuilder(interactor: OnboardingInteractor(container: container))
 
-    return CoreRouterView { router in
-        coreBuilder.onboardingIntroView(router: router)
+    return GlobalRouterView { router in
+        builder.onboardingIntroView(router: router)
     }
     .previewEnvironment()
     .environment(logManager)

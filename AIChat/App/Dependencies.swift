@@ -180,7 +180,20 @@ final class DevPreview {
         return container
     }
 
+    var rootBuilder: RootBuilder {
+        let container = container
+        return RootBuilder(
+            interactor: RootInteractor(container: container),
+            loggedInRIB: CoreBuilder(interactor: CoreInteractor(container: container)),
+            loggedOutRIB: OnboardingBuilder(interactor: OnboardingInteractor(container: container))
+        )
+    }
+
     var coreBuilder: CoreBuilder {
         CoreBuilder(interactor: CoreInteractor(container: container))
+    }
+
+    var onboardingBuilder: OnboardingBuilder {
+        OnboardingBuilder(interactor: OnboardingInteractor(container: container))
     }
 }

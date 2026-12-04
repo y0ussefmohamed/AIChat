@@ -405,10 +405,10 @@ private extension OnboardingCommunityView {
     let container = DevPreview.shared.container
     let logManager = LogManager(services: [ConsoleService()])
     container.register(LogManager.self, service: logManager)
-    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
+    let builder = OnboardingBuilder(interactor: OnboardingInteractor(container: container))
 
-    return CoreRouterView { router in
-        coreBuilder.onboardingCommunityView(router: router)
+    return GlobalRouterView { router in
+        builder.onboardingCommunityView(router: router)
     }
     .previewEnvironment()
     .environment(logManager)
@@ -418,10 +418,10 @@ private extension OnboardingCommunityView {
     let container = DevPreview.shared.container
     let logManager = LogManager(services: [ConsoleService()])
     container.register(LogManager.self, service: logManager)
-    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
+    let builder = OnboardingBuilder(interactor: OnboardingInteractor(container: container))
 
-    return CoreRouterView { router in
-        coreBuilder.onboardingCommunityView(router: router)
+    return GlobalRouterView { router in
+        builder.onboardingCommunityView(router: router)
     }
     .previewEnvironment()
     .environment(logManager)

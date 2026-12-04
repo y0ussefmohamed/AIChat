@@ -157,7 +157,7 @@ struct CreateAvatarView: View {
 
 #Preview {
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container))
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.createAvatarView(router: router)
     }
     .previewEnvironment()

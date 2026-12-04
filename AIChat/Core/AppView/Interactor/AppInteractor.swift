@@ -16,4 +16,4 @@ protocol AppInteractor {
     func logIn(auth: UserAuthInfo, isNewUser: Bool) async throws
     func trackEvent(event: any LoggableEvent)
 }
-extension CoreInteractor: AppInteractor {}
+extension RootInteractor: AppInteractor {}

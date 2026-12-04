@@ -274,7 +274,7 @@ extension ExploreView {
 #Preview("Has Data") {
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container))
 
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.exploreView(router: router)
     }
     .previewEnvironment()
@@ -289,7 +289,7 @@ extension ExploreView {
     container.register(ABTestManager.self, service: ABTestManager(service: MockABTestService(createAccountTest: true)))
 
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.exploreView(router: router)
     }
     .previewContainerEnvironment()
@@ -306,7 +306,7 @@ extension ExploreView {
     )
 
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.exploreView(router: router)
     }
     .previewEnvironment()
@@ -317,7 +317,7 @@ extension ExploreView {
     container.register(ABTestManager.self, service: ABTestManager(service: MockABTestService(categoryRowTest: .top)))
 
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.exploreView(router: router)
     }
     .previewEnvironment()
@@ -328,7 +328,7 @@ extension ExploreView {
     container.register(ABTestManager.self, service: ABTestManager(service: MockABTestService(categoryRowTest: .hidden)))
 
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.exploreView(router: router)
     }
     .previewEnvironment()
@@ -339,7 +339,7 @@ extension ExploreView {
     container.register(AvatarManager.self, service: AvatarManager(services: MockAvatarServices(remote: MockAvatarService(avatars: [], delay: 3))))
 
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.exploreView(router: router)
     }
     .previewEnvironment()
@@ -350,7 +350,7 @@ extension ExploreView {
     container.register(AvatarManager.self, service: AvatarManager(services: MockAvatarServices(remote: MockAvatarService(delay: 4))))
 
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.exploreView(router: router)
     }
     .previewEnvironment()

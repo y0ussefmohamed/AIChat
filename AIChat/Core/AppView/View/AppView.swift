@@ -57,17 +57,25 @@ struct AppView: View {
 #Preview("Tabbar") {
     let container = DevPreview.shared.container
     container.register(AppState.self, service: AppState(showTabBar: true))
-    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
+    let builder = RootBuilder(
+        interactor: RootInteractor(container: container),
+        loggedInRIB: CoreBuilder(interactor: CoreInteractor(container: container)),
+        loggedOutRIB: OnboardingBuilder(interactor: OnboardingInteractor(container: container))
+    )
 
-    return coreBuilder.appView()
+    return builder.build()
         .previewEnvironment()
 }
 
 #Preview("Onboarding") {
     let container = DevPreview.shared.container
     container.register(AppState.self, service: AppState(showTabBar: false))
-    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
+    let builder = RootBuilder(
+        interactor: RootInteractor(container: container),
+        loggedInRIB: CoreBuilder(interactor: CoreInteractor(container: container)),
+        loggedOutRIB: OnboardingBuilder(interactor: OnboardingInteractor(container: container))
+    )
 
-    return coreBuilder.appView()
+    return builder.build()
         .previewEnvironment()
 }

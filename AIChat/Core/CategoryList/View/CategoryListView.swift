@@ -78,7 +78,7 @@ struct CategoryListView: View {
     container.register(AvatarManager.self, service: AvatarManager(services: MockAvatarServices(remote: MockAvatarService(delay: 2))))
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.categoryListView(
             router: router,
             delegate: CategoryListViewDelegate(
@@ -94,7 +94,7 @@ struct CategoryListView: View {
     container.register(AvatarManager.self, service: AvatarManager(services: MockAvatarServices(remote: MockAvatarService(avatars: [], delay: 1))))
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.categoryListView(
             router: router,
             delegate: CategoryListViewDelegate(

@@ -10,20 +10,11 @@ import SwiftUI
 import JoeRouting
 
 @MainActor
-struct CoreBuilder {
+struct CoreBuilder: Builder {
     let interactor: CoreInteractor
 
-    func appView() -> some View {
-        AppView(
-            presenter: AppPresenter(interactor: interactor),
-            tabBarView: tabBarView,
-            welcomeView: {
-                CoreRouterView { router in
-                    welcomeView(router: router)
-                }
-                .asAnyView()
-            }
-        )
+    func build() -> AnyView {
+        tabBarView()
     }
 
     func tabBarView() -> AnyView {
@@ -34,7 +25,7 @@ struct CoreBuilder {
                     labelTitle: "Explore",
                     labelSystemImage: "eyes",
                     screenView: { _ in
-                        CoreRouterView { router in
+                        GlobalRouterView { router in
                             exploreView(router: router)
                         }
                         .asAnyView()
@@ -45,7 +36,7 @@ struct CoreBuilder {
                     labelTitle: "Chats",
                     labelSystemImage: "message",
                     screenView: { selectedTab in
-                        CoreRouterView { router in
+                        GlobalRouterView { router in
                             userChatsView(router: router, selectedTab: selectedTab)
                         }
                         .asAnyView()
@@ -56,26 +47,13 @@ struct CoreBuilder {
                     labelTitle: "Profile",
                     labelSystemImage: "person.fill",
                     screenView: { _ in
-                        CoreRouterView { router in
+                        GlobalRouterView { router in
                             profileView(router: router)
                         }
                         .asAnyView()
                     }
                 )
             ]
-        )
-        .asAnyView()
-    }
-
-    func welcomeView(router: Router) -> AnyView {
-        WelcomeView(
-            presenter: WelcomePresenter(
-                interactor: interactor,
-                router: CoreRouter(
-                    router: router,
-                    coreBuilder: self
-                )
-            )
         )
         .asAnyView()
     }
@@ -87,7 +65,7 @@ struct CoreBuilder {
                     interactor: interactor,
                     router: CoreRouter(
                         router: router,
-                        coreBuilder: self
+                        builder: self
                     )
                 )
         )
@@ -98,7 +76,7 @@ struct CoreBuilder {
         CategoryListView(
             presenter: CategoryListPresenter(
                 interactor: interactor,
-                router: CoreRouter(router: router, coreBuilder: self)
+                router: CoreRouter(router: router, builder: self)
             ),
             delegate: delegate
         )
@@ -109,7 +87,7 @@ struct CoreBuilder {
         ChatView(
             presenter: ChatPresenter(
                 interactor: interactor,
-                router: CoreRouter(router: router, coreBuilder: self),
+                router: CoreRouter(router: router, builder: self),
                 avatarId: avatarId
             )
         )
@@ -120,7 +98,7 @@ struct CoreBuilder {
         CreateAvatarView(
             presenter: CreateAvatarPresenter(
                 interactor: interactor,
-                router: CoreRouter(router: router, coreBuilder: self)
+                router: CoreRouter(router: router, builder: self)
             )
         )
         .asAnyView()
@@ -132,7 +110,7 @@ struct CoreBuilder {
                 interactor: interactor,
                 router: CoreRouter(
                     router: router,
-                    coreBuilder: self
+                    builder: self
                 )
             )
         )
@@ -145,7 +123,7 @@ struct CoreBuilder {
                 interactor: interactor,
                 router: CoreRouter(
                     router: router,
-                    coreBuilder: self
+                    builder: self
                 )
             )
         )
@@ -158,7 +136,7 @@ struct CoreBuilder {
                 interactor: interactor,
                 router: CoreRouter(
                     router: router,
-                    coreBuilder: self
+                    builder: self
                 )
             ),
             selectedTab: selectedTab,
@@ -184,24 +162,9 @@ struct CoreBuilder {
                 interactor: interactor,
                 router: CoreRouter(
                     router: router,
-                    coreBuilder: self
+                    builder: self
                 ),
                 usageOption: .createAccount
-            )
-        )
-        .asAnyView()
-    }
-
-    func signInView(router: Router, onDidSignIn: ((Bool) -> Void)?) -> AnyView {
-        LinkProviderView(
-            presenter: LinkProviderPresenter(
-                interactor: interactor,
-                router: CoreRouter(
-                    router: router,
-                    coreBuilder: self
-                ),
-                usageOption: .signIn,
-                onDidSignIn: onDidSignIn
             )
         )
         .asAnyView()
@@ -213,49 +176,8 @@ struct CoreBuilder {
                 interactor: interactor,
                 router: CoreRouter(
                     router: router,
-                    coreBuilder: self
+                    builder: self
                 )
-            )
-        )
-        .asAnyView()
-    }
-
-    func onboardingIntroView(router: Router) -> AnyView {
-        OnboardingIntroView(
-            presenter: OnboardingIntroPresenter(
-                interactor: interactor,
-                router: CoreRouter(router: router, coreBuilder: self)
-            )
-        )
-        .asAnyView()
-    }
-
-    func onboardingCommunityView(router: Router) -> AnyView {
-        OnboardingCommunityView(
-            presenter: OnboardingCommunityPresenter(
-                interactor: interactor,
-                router: CoreRouter(router: router, coreBuilder: self)
-            )
-        )
-        .asAnyView()
-    }
-
-    func onboardingColorView(router: Router) -> AnyView {
-        OnboardingColorView(
-            presenter: OnboardingColorPresenter(
-                interactor: interactor,
-                router: CoreRouter(router: router, coreBuilder: self)
-            )
-        )
-        .asAnyView()
-    }
-
-    func onboardingCompletedView(router: Router, selectedColor: Color = .accentColor) -> AnyView {
-        OnboardingCompletedView(
-            presenter: OnboardingCompletedPresenter(
-                interactor: interactor,
-                router: CoreRouter(router: router, coreBuilder: self),
-                selectedColor: selectedColor
             )
         )
         .asAnyView()
@@ -265,7 +187,7 @@ struct CoreBuilder {
         AboutView(
             presenter: AboutPresenter(
                 interactor: interactor,
-                router: CoreRouter(router: router, coreBuilder: self)
+                router: CoreRouter(router: router, builder: self)
             )
         )
         .asAnyView()

@@ -13,4 +13,4 @@ protocol OnboardingIntroInteractor {
 
     func trackEvent(event: any LoggableEvent)
 }
-extension CoreInteractor: OnboardingIntroInteractor {}
+extension OnboardingInteractor: OnboardingIntroInteractor {}

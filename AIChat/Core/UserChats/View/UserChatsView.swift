@@ -187,7 +187,7 @@ struct UserChatsView: View {
 
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.userChatsView(router: router, selectedTab: .constant(.chats))
     }
     .previewEnvironment()

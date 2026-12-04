@@ -582,7 +582,7 @@ private extension View {
 
 #Preview("Light") {
     let coreBuilder = DevPreview.shared.coreBuilder
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.aboutView(router: router)
     }
     .previewEnvironment()
@@ -590,7 +590,7 @@ private extension View {
 
 #Preview("Dark") {
     let coreBuilder = DevPreview.shared.coreBuilder
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.aboutView(router: router)
     }
     .previewEnvironment()

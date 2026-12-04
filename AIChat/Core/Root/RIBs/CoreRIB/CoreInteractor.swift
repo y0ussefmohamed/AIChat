@@ -38,10 +38,6 @@ struct CoreInteractor {
 
     // MARK: - AppState
 
-    var showTabBar: Bool {
-        appState.showTabBar
-    }
-
     func updateAppState(showTabBar: Bool) {
         appState.updateViewState(showTabBar: showTabBar)
     }
@@ -54,10 +50,6 @@ struct CoreInteractor {
 
     func getAuthId() throws -> String {
         try authManager.getAuthId()
-    }
-
-    func signInAnonymously() async throws -> (user: UserAuthInfo, isNewUser: Bool) {
-        try await authManager.signInAnonymously()
     }
 
     func signInApple() async throws -> (user: UserAuthInfo, isNewUser: Bool) {
@@ -84,10 +76,6 @@ struct CoreInteractor {
 
     func logIn(auth: UserAuthInfo, isNewUser: Bool) async throws {
         try await userManager.logIn(auth: auth, isNewUser: isNewUser)
-    }
-
-    func markOnboardingAsCompleted(profileColorHex: String) async throws {
-        try await userManager.markOnboardingAsCompleted(profileColorHex: profileColorHex)
     }
 
     func deleteCurrentUser() async throws {

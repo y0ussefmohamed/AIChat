@@ -313,7 +313,7 @@ private func makeChatPreviewContainer(delay: Double = 0, messages: [ChatMessage]
 #Preview("Chat - Default") {
     let container = makeChatPreviewContainer()
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.chatView(router: router, avatarId: Avatar.mock.avatarId)
     }
     .previewEnvironment()
@@ -322,7 +322,7 @@ private func makeChatPreviewContainer(delay: Double = 0, messages: [ChatMessage]
 #Preview("Chat - Dark Mode") {
     let container = makeChatPreviewContainer()
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.chatView(router: router, avatarId: Avatar.mock.avatarId)
     }
     .previewEnvironment()
@@ -332,7 +332,7 @@ private func makeChatPreviewContainer(delay: Double = 0, messages: [ChatMessage]
 #Preview("Chat - Large Text") {
     let container = makeChatPreviewContainer()
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.chatView(router: router, avatarId: Avatar.mock.avatarId)
     }
     .previewEnvironment()
@@ -342,7 +342,7 @@ private func makeChatPreviewContainer(delay: Double = 0, messages: [ChatMessage]
 #Preview("Chat - Loading State") {
     let container = makeChatPreviewContainer(delay: 2)
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.chatView(router: router, avatarId: Avatar.mock.avatarId)
     }
     .previewEnvironment()
@@ -351,7 +351,7 @@ private func makeChatPreviewContainer(delay: Double = 0, messages: [ChatMessage]
 #Preview("Chat - Long Conversation") {
     let container = makeChatPreviewContainer(messages: ChatMessage.previewLongConversation())
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.chatView(router: router, avatarId: Avatar.mock.avatarId)
     }
     .previewEnvironment()

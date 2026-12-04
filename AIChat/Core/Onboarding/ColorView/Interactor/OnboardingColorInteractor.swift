@@ -11,4 +11,4 @@ import Foundation
 protocol OnboardingColorInteractor {
     func trackEvent(event: any LoggableEvent)
 }
-extension CoreInteractor: OnboardingColorInteractor {}
+extension OnboardingInteractor: OnboardingColorInteractor {}

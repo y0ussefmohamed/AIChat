@@ -13,4 +13,4 @@ protocol OnboardingCompletedInteractor {
     func trackEvent(event: any LoggableEvent)
     func updateAppState(showTabBar: Bool)
 }
-extension CoreInteractor: OnboardingCompletedInteractor {}
+extension OnboardingInteractor: OnboardingCompletedInteractor {}

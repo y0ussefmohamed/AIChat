@@ -11,4 +11,4 @@ import Foundation
 protocol OnboardingCompletedRouter {
     func showAlert(alert: AnyAppAlert)
 }
-extension CoreRouter: OnboardingCompletedRouter { }
+extension OnboardingRouter: OnboardingCompletedRouter { }

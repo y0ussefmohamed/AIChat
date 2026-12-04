@@ -167,7 +167,7 @@ private func makeSettingsPreviewContainer(auth: UserAuthInfo?, user: UserModel?)
     let container = makeSettingsPreviewContainer(auth: nil, user: nil)
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.settingsView(router: router)
     }
     .previewEnvironment()
@@ -178,7 +178,7 @@ private func makeSettingsPreviewContainer(auth: UserAuthInfo?, user: UserModel?)
     let container = makeSettingsPreviewContainer(auth: auth, user: UserModel(auth: auth, creationVersion: nil))
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.settingsView(router: router)
     }
     .previewEnvironment()
@@ -189,7 +189,7 @@ private func makeSettingsPreviewContainer(auth: UserAuthInfo?, user: UserModel?)
     let container = makeSettingsPreviewContainer(auth: auth, user: UserModel(auth: auth, creationVersion: nil))
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.settingsView(router: router)
     }
     .previewEnvironment()

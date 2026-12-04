@@ -12,4 +12,4 @@ protocol OnboardingIntroRouter {
     func showOnboardingCommunityView()
     func showOnboardingColorView()
 }
-extension CoreRouter: OnboardingIntroRouter { }
+extension OnboardingRouter: OnboardingIntroRouter { }

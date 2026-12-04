@@ -140,7 +140,7 @@ struct LinkProviderView: View {
     container.register(UserManager.self, service: UserManager(services: MockUserServicesContainer(user: nil)))
     let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
 
-    return CoreRouterView { router in
+    return GlobalRouterView { router in
         coreBuilder.createAccountView(router: router)
     }
     .previewEnvironment()
@@ -153,10 +153,10 @@ struct LinkProviderView: View {
     container.register(LogManager.self, service: logManager)
     container.register(AuthManager.self, service: AuthManager(service: MockAuthService(user: .mock())))
     container.register(UserManager.self, service: UserManager(services: MockUserServicesContainer(user: .mock)))
-    let coreBuilder = CoreBuilder(interactor: CoreInteractor(container: container))
+    let onboardingBuilder = OnboardingBuilder(interactor: OnboardingInteractor(container: container))
 
-    return CoreRouterView { router in
-        coreBuilder.signInView(router: router, onDidSignIn: nil)
+    return GlobalRouterView { router in
+        onboardingBuilder.signInView(router: router, onDidSignIn: nil)
     }
     .previewEnvironment()
     .environment(logManager)

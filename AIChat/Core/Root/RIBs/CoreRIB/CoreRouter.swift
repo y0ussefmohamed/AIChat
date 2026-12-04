@@ -9,101 +9,52 @@ import Foundation
 import SwiftUI
 import JoeRouting
 
-
-struct CoreRouterView<Content: View>: View {
-    let content: (any Router) -> Content
-
-    init(@ViewBuilder content: @escaping (any Router) -> Content) {
-        self.content = content
-    }
-
-    var body: some View {
-        RouterView { router in
-            content(router)
-        }
-    }
-}
-
 @MainActor
-struct CoreRouter {
+struct CoreRouter: GlobalRouter {
     let router: Router
-    let coreBuilder: CoreBuilder
+    let builder: CoreBuilder
 
     // MARK: Segues
 
-    func dismissScreen() {
-        router.dismissScreen()
-    }
-
     func showCategoryListView(delegate: CategoryListViewDelegate) {
         router.showScreen(segueOption: .push) { router in
-            coreBuilder.categoryListView(router: router, delegate: delegate)
+            builder.categoryListView(router: router, delegate: delegate)
         }
     }
 
     func showChatView(avatarId: String) {
         router.showScreen(segueOption: .push) { router in
-            coreBuilder.chatView(router: router, avatarId: avatarId)
-        }
-    }
-
-    func showSignInSheet(onDidSignIn: ((Bool) -> Void)?) {
-        router.showScreen(segueOption: .sheet) { router in
-            coreBuilder.signInView(router: router, onDidSignIn: onDidSignIn)
+            builder.chatView(router: router, avatarId: avatarId)
         }
     }
 
     func showDevSettings() {
         router.showScreen(segueOption: .sheet) { router in
-            coreBuilder.devSettingsView(router: router)
+            builder.devSettingsView(router: router)
         }
     }
 
     func showSettingsView(onDismiss: (@MainActor () -> Void)? = nil) {
         router.showScreen(segueOption: .sheet, onDismiss: onDismiss) { router in
-            coreBuilder.settingsView(router: router)
+            builder.settingsView(router: router)
         }
     }
 
     func showCreateAccountView() {
         router.showScreen(segueOption: .sheet) { router in
-            coreBuilder.createAccountView(router: router)
+            builder.createAccountView(router: router)
         }
     }
 
     func showCreateAvatarView(onDismiss: (@MainActor () -> Void)? = nil) {
         router.showScreen(segueOption: .fullScreenCover, onDismiss: onDismiss) { router in
-            coreBuilder.createAvatarView(router: router)
-        }
-    }
-
-    func showOnboardingIntroView() {
-        router.showScreen(segueOption: .push) { router in
-            coreBuilder.onboardingIntroView(router: router)
-        }
-    }
-
-    func showOnboardingColorView() {
-        router.showScreen(segueOption: .push) { router in
-            coreBuilder.onboardingColorView(router: router)
-        }
-    }
-
-    func showOnboardingCommunityView() {
-        router.showScreen(segueOption: .push) { router in
-            coreBuilder.onboardingCommunityView(router: router)
-        }
-    }
-
-    func showOnboardingCompletedView(selectedColor: Color) {
-        router.showScreen(segueOption: .push) { router in
-            coreBuilder.onboardingCompletedView(router: router, selectedColor: selectedColor)
+            builder.createAvatarView(router: router)
         }
     }
 
     func showAboutView() {
         router.showScreen(segueOption: .push) { router in
-            coreBuilder.aboutView(router: router)
+            builder.aboutView(router: router)
         }
     }
 
@@ -156,23 +107,5 @@ struct CoreRouter {
                 accessibilityIdentifier: AccessibilityID.Modal.rating
             )
         }
-    }
-
-    func dismissModal() {
-        router.dismissModal()
-    }
-
-    // MARK: Alerts
-
-    func showAlert(alert: AnyAppAlert) {
-        router.showAlert(.alert, title: alert.title, subtitle: alert.subtitle, buttons: alert.buttons)
-    }
-
-    func showDialog(dialog: AnyAppAlert) {
-        router.showAlert(.confirmationDialog, title: dialog.title, subtitle: dialog.subtitle, buttons: dialog.buttons)
-    }
-
-    func dismissAlert() {
-        router.dismissAlert()
     }
 }

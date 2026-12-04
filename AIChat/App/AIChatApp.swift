@@ -11,7 +11,7 @@ import FirebaseCore
 class AppDelegate: NSObject, UIApplicationDelegate {
     var dependencies: Dependencies!
     var imageURLOverride: URL?
-    var coreBuilder: CoreBuilder!
+    var builder: RootBuilder!
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
@@ -39,7 +39,11 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         dependencies = Dependencies(buildConfig: config)
         #endif
 
-        coreBuilder = CoreBuilder(interactor: CoreInteractor(container: dependencies.container))
+        builder = RootBuilder(
+            interactor: RootInteractor(container: dependencies.container),
+            loggedInRIB: CoreBuilder(interactor: CoreInteractor(container: dependencies.container)),
+            loggedOutRIB: OnboardingBuilder(interactor: OnboardingInteractor(container: dependencies.container))
+        )
         return true
     }
 }
@@ -50,7 +54,7 @@ struct AIChatApp: App {
 
     var body: some Scene {
         WindowGroup {
-            delegate.coreBuilder.appView()
+            delegate.builder.build()
                 .environment(delegate.dependencies.logManager)
                 .environment(\.imageURLOverride, delegate.imageURLOverride)
         }

@@ -18,3 +18,4 @@ protocol LinkProviderInteractor {
     func logIn(auth: UserAuthInfo, isNewUser: Bool) async throws
 }
 extension CoreInteractor: LinkProviderInteractor { }
+extension OnboardingInteractor: LinkProviderInteractor { }
