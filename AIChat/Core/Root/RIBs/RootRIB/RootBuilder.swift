@@ -16,8 +16,8 @@ protocol Builder {
 @MainActor
 struct RootBuilder: Builder {
     let interactor: RootInteractor
-    let loggedInRIB: any Builder
-    let loggedOutRIB: any Builder
+    let loggedInRIB: () -> any Builder
+    let loggedOutRIB: () -> any Builder
 
     func build() -> AnyView {
         appView().asAnyView()
@@ -27,10 +27,10 @@ struct RootBuilder: Builder {
         AppView(
             presenter: AppPresenter(interactor: interactor),
             tabBarView: {
-                loggedInRIB.build()
+                loggedInRIB().build()
             },
             welcomeView: {
-                loggedOutRIB.build()
+                loggedOutRIB().build()
             }
         )
     }

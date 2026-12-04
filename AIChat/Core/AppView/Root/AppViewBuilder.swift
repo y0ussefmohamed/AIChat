@@ -11,18 +11,16 @@ import SwiftUI
 /// This decouples the AppView from a specific tabbar and onboarding view
 struct AppViewBuilder<TabbarView: View, OnboardingView: View>: View {
     var showTabBar: Bool = false
-
-    // @ViewBuilder var tabbarView: Any View (THIS IS WRONG)
-    @ViewBuilder var tabbarView: TabbarView
-    @ViewBuilder var onboardingView: OnboardingView
+    @ViewBuilder var tabbarView: () -> TabbarView
+    @ViewBuilder var onboardingView: () -> OnboardingView
 
     var body: some View {
         ZStack {
             if showTabBar {
-                tabbarView
+                tabbarView()
                 .transition(.move(edge: .trailing))
             } else {
-                onboardingView
+                onboardingView()
             }
         }
         .animation(.smooth, value: showTabBar)

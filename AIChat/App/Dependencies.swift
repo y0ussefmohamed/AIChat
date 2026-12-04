@@ -32,19 +32,20 @@ enum BuildConfiguration {
 @MainActor
 struct Dependencies {
     let container: DependencyContainer
-
-    let authManager: AuthManager
-    let userManager: UserManager
-    let aiManager: AIManager
-    let avatarManager: AvatarManager
-    let chatManager: ChatManager
     let logManager: LogManager
-    let pushManager: PushManager
-    let abTestManager: ABTestManager
-    let appState: AppState
+
 
     // swiftlint:disable:next function_body_length
     init(buildConfig: BuildConfiguration) {
+        let authManager: AuthManager
+        let userManager: UserManager
+        let aiManager: AIManager
+        let avatarManager: AvatarManager
+        let chatManager: ChatManager
+        let pushManager: PushManager
+        let abTestManager: ABTestManager
+        let appState: AppState
+
         switch buildConfig {
         case .mock(isSignedIn: let isSignedIn):
             logManager = LogManager(services: [ConsoleService(printParams: false)])
@@ -184,8 +185,12 @@ final class DevPreview {
         let container = container
         return RootBuilder(
             interactor: RootInteractor(container: container),
-            loggedInRIB: CoreBuilder(interactor: CoreInteractor(container: container)),
-            loggedOutRIB: OnboardingBuilder(interactor: OnboardingInteractor(container: container))
+            loggedInRIB: {
+                CoreBuilder(interactor: CoreInteractor(container: container))
+            },
+            loggedOutRIB: {
+                OnboardingBuilder(interactor: OnboardingInteractor(container: container))
+            }
         )
     }
 

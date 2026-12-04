@@ -19,7 +19,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         let config: BuildConfiguration
 
         #if MOCK
-        config = .mock(isSignedIn: true)
+        config = .mock(isSignedIn: false)
         #elseif DEV
         config = .dev
         #else
@@ -39,10 +39,15 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         dependencies = Dependencies(buildConfig: config)
         #endif
 
+        let container = dependencies.container
         builder = RootBuilder(
-            interactor: RootInteractor(container: dependencies.container),
-            loggedInRIB: CoreBuilder(interactor: CoreInteractor(container: dependencies.container)),
-            loggedOutRIB: OnboardingBuilder(interactor: OnboardingInteractor(container: dependencies.container))
+            interactor: RootInteractor(container: container),
+            loggedInRIB: {
+                CoreBuilder(interactor: CoreInteractor(container: container))
+            },
+            loggedOutRIB: {
+                OnboardingBuilder(interactor: OnboardingInteractor(container: container))
+            }
         )
         return true
     }

@@ -76,21 +76,21 @@ extension Dependencies {
 
         let avatars = config.avatars()
         logManager = log
-        authManager = AuthManager(service: authService, logManager: log)
-        userManager = UserManager(services: UITestUserServices(config: config), logManager: log)
-        aiManager = AIManager(aiServices: UITestAIServices(scenario: config.scenario))
-        avatarManager = AvatarManager(services: MockAvatarServices(
+        let authManager = AuthManager(service: authService, logManager: log)
+        let userManager = UserManager(services: UITestUserServices(config: config), logManager: log)
+        let aiManager = AIManager(aiServices: UITestAIServices(scenario: config.scenario))
+        let avatarManager = AvatarManager(services: MockAvatarServices(
             remote: UITestAvatarService(avatars: avatars, scenario: config.scenario),
             local: UITestAvatarPersistence(avatars: avatars)
         ))
-        chatManager = ChatManager(service: UITestChatService(scenario: config.scenario))
-        pushManager = PushManager(service: UITestPushService(scenario: config.scenario))
-        abTestManager = ABTestManager(service: MockABTestService(
+        let chatManager = ChatManager(service: UITestChatService(scenario: config.scenario))
+        let pushManager = PushManager(service: UITestPushService(scenario: config.scenario))
+        let abTestManager = ABTestManager(service: MockABTestService(
             createAccountTest: config.scenario == .accountPrompt,
             onboardingCommunityTest: config.scenario != .communityDisabled,
             categoryRowTest: config.scenario == .categoriesHidden ? .hidden : (config.scenario == .categoriesTop ? .top : .original)
         ), logManager: log)
-        appState = AppState()
+        let appState = AppState()
 
         container = DependencyContainer()
 

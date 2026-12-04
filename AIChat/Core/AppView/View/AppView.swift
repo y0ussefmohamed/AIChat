@@ -59,8 +59,12 @@ struct AppView: View {
     container.register(AppState.self, service: AppState(showTabBar: true))
     let builder = RootBuilder(
         interactor: RootInteractor(container: container),
-        loggedInRIB: CoreBuilder(interactor: CoreInteractor(container: container)),
-        loggedOutRIB: OnboardingBuilder(interactor: OnboardingInteractor(container: container))
+        loggedInRIB: {
+            CoreBuilder(interactor: CoreInteractor(container: container))
+        },
+        loggedOutRIB: {
+            OnboardingBuilder(interactor: OnboardingInteractor(container: container))
+        }
     )
 
     return builder.build()
@@ -72,8 +76,12 @@ struct AppView: View {
     container.register(AppState.self, service: AppState(showTabBar: false))
     let builder = RootBuilder(
         interactor: RootInteractor(container: container),
-        loggedInRIB: CoreBuilder(interactor: CoreInteractor(container: container)),
-        loggedOutRIB: OnboardingBuilder(interactor: OnboardingInteractor(container: container))
+        loggedInRIB: {
+            CoreBuilder(interactor: CoreInteractor(container: container))
+        },
+        loggedOutRIB: {
+            OnboardingBuilder(interactor: OnboardingInteractor(container: container))
+        }
     )
 
     return builder.build()
