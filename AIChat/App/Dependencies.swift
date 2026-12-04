@@ -34,35 +34,43 @@ struct Dependencies {
     let container: DependencyContainer
     let logManager: LogManager
 
-
     // swiftlint:disable:next function_body_length
     init(buildConfig: BuildConfiguration) {
-        let authManager: AuthManager
-        let userManager: UserManager
-        let aiManager: AIManager
-        let avatarManager: AvatarManager
-        let chatManager: ChatManager
-        let pushManager: PushManager
-        let abTestManager: ABTestManager
-        let appState: AppState
+        let container = DependencyContainer()
+        let logManager: LogManager
 
         switch buildConfig {
         case .mock(isSignedIn: let isSignedIn):
             logManager = LogManager(services: [ConsoleService(printParams: false)])
-            authManager = AuthManager(service: MockAuthService(user: isSignedIn ? .mock() : nil), logManager: logManager)
-            userManager = UserManager(services: MockUserServicesContainer(user: isSignedIn ? .mock : nil), logManager: logManager)
-            aiManager = AIManager(aiServices: MockAIServices())
-            avatarManager = AvatarManager(services: MockAvatarServices())
-            chatManager = ChatManager(service: MockChatService())
-            abTestManager = ABTestManager(
-                service: MockABTestService(
-                    createAccountTest: true,
-                    onboardingCommunityTest: true,
-                    categoryRowTest: .default
-                ),
-                logManager: logManager
-            )
-            appState = AppState(showTabBar: isSignedIn)
+
+            container.register(AuthManager.self) {
+                AuthManager(service: MockAuthService(user: isSignedIn ? .mock() : nil), logManager: logManager)
+            }
+            container.register(UserManager.self) {
+                UserManager(services: MockUserServicesContainer(user: isSignedIn ? .mock : nil), logManager: logManager)
+            }
+            container.register(AIManager.self) {
+                AIManager(aiServices: MockAIServices())
+            }
+            container.register(AvatarManager.self) {
+                AvatarManager(services: MockAvatarServices())
+            }
+            container.register(ChatManager.self) {
+                ChatManager(service: MockChatService())
+            }
+            container.register(ABTestManager.self) {
+                ABTestManager(
+                    service: MockABTestService(
+                        createAccountTest: true,
+                        onboardingCommunityTest: true,
+                        categoryRowTest: .default
+                    ),
+                    logManager: logManager
+                )
+            }
+            container.register(AppState.self) {
+                AppState(showTabBar: isSignedIn)
+            }
 
         case .dev:
             logManager = LogManager(
@@ -73,13 +81,28 @@ struct Dependencies {
                     FirebaseCrashlyticsService()
                 ]
             )
-            authManager = AuthManager(service: FirebaseAuthServices(), logManager: logManager)
-            userManager = UserManager(services: ProductionUserServicesContainer(), logManager: logManager)
-            aiManager = AIManager(aiServices: ProductionAIServices())
-            avatarManager = AvatarManager(services: ProductionAvatarServices())
-            chatManager = ChatManager(service: FirebaseChatService())
-            abTestManager = ABTestManager(service: LocalABTestService(), logManager: logManager)
-            appState = AppState()
+
+            container.register(AuthManager.self) {
+                AuthManager(service: FirebaseAuthServices(), logManager: logManager)
+            }
+            container.register(UserManager.self) {
+                UserManager(services: ProductionUserServicesContainer(), logManager: logManager)
+            }
+            container.register(AIManager.self) {
+                AIManager(aiServices: ProductionAIServices())
+            }
+            container.register(AvatarManager.self) {
+                AvatarManager(services: ProductionAvatarServices())
+            }
+            container.register(ChatManager.self) {
+                ChatManager(service: FirebaseChatService())
+            }
+            container.register(ABTestManager.self) {
+                ABTestManager(service: LocalABTestService(), logManager: logManager)
+            }
+            container.register(AppState.self) {
+                AppState()
+            }
 
         case .production:
             logManager = LogManager(services: [
@@ -87,29 +110,36 @@ struct Dependencies {
                 MixpanelService(token: Secrets.mixpanelToken, loggingEnabled: false),
                 FirebaseCrashlyticsService()
             ])
-            authManager = AuthManager(service: FirebaseAuthServices(), logManager: logManager)
-            userManager = UserManager(services: ProductionUserServicesContainer(), logManager: logManager)
-            aiManager = AIManager(aiServices: ProductionAIServices())
-            avatarManager = AvatarManager(services: ProductionAvatarServices())
-            chatManager = ChatManager(service: FirebaseChatService())
-            abTestManager = ABTestManager(service: FirebaseABTestService(logManager: logManager), logManager: logManager)
-            appState = AppState()
+
+            container.register(AuthManager.self) {
+                AuthManager(service: FirebaseAuthServices(), logManager: logManager)
+            }
+            container.register(UserManager.self) {
+                UserManager(services: ProductionUserServicesContainer(), logManager: logManager)
+            }
+            container.register(AIManager.self) {
+                AIManager(aiServices: ProductionAIServices())
+            }
+            container.register(AvatarManager.self) {
+                AvatarManager(services: ProductionAvatarServices())
+            }
+            container.register(ChatManager.self) {
+                ChatManager(service: FirebaseChatService())
+            }
+            container.register(ABTestManager.self) {
+                ABTestManager(service: FirebaseABTestService(logManager: logManager), logManager: logManager)
+            }
+            container.register(AppState.self) {
+                AppState()
+            }
         }
 
-        pushManager = PushManager() /// same manager for all builds
-
-
-        let container = DependencyContainer()
-        container.register(AuthManager.self, service: authManager)
-        container.register(UserManager.self, service: userManager)
-        container.register(AIManager.self, service: aiManager)
-        container.register(AvatarManager.self, service: avatarManager)
-        container.register(ChatManager.self, service: chatManager)
         container.register(LogManager.self, service: logManager)
-        container.register(PushManager.self, service: pushManager)
-        container.register(ABTestManager.self, service: abTestManager)
-        container.register(AppState.self, service: appState)
+        container.register(PushManager.self) {
+            PushManager()
+        }
 
+        self.logManager = logManager
         self.container = container
     }
 }
@@ -117,24 +147,39 @@ struct Dependencies {
 @MainActor
 @Observable
 class DependencyContainer {
-    private var services: [String: Any] = [:] /// Encapsulation
+    /// Cached instances (ignored by Observation so lazy caching during View body won't trigger redraw warnings)
+    @ObservationIgnored private var services: [String: Any] = [:]
+    @ObservationIgnored private var factories: [String: () -> Any] = [:]
 
-    /// puts the Manager name as a key string with its type and class passed as the value
+    /// Eager registration: stores an already-created instance directly
     func register<T>(_ type: T.Type, service: T) {
         let key = "\(type)"
         services[key] = service
+        factories[key] = nil
     }
 
-    /// puts the Manager name as a key string with its type and class passed as the value
-    func register<T>(_ type: T.Type, service: () -> T) {
+    /// Lazy registration: stores the factory closure and waits until the first `resolve` call to build the instance
+    func register<T>(_ type: T.Type, service: @escaping () -> T) {
         let key = "\(type)"
-        services[key] = service()
+        services[key] = nil
+        factories[key] = service
     }
 
-    /// gets the value of this key (which is string name of this class) from the map
+    /// Returns the cached instance, or builds & caches it once from its registered factory
     func resolve<T>(_ type: T.Type) -> T? {
         let key = "\(type)"
-        return services[key] as? T
+        if let existing = services[key] as? T {
+            return existing
+        }
+
+        if let factory = factories[key], let created = factory() as? T {
+            services[key] = created
+            factories[key] = nil
+
+            return created
+        }
+
+        return nil
     }
 }
 
