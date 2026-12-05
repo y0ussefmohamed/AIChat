@@ -26,9 +26,21 @@ class ExplorePresenter {
         interactor.activeTests.categoryRowTest
     }
 
+    var createNewAvatarButtonTest: Bool {
+        interactor.activeTests.createNewAvatarButtonTest
+    }
+
     init(interactor: ExploreInteractor, router: ExploreRouter) {
         self.interactor = interactor
         self.router = router
+    }
+
+    func createNewAvatar() {
+        interactor.trackEvent(event: ExploreViewEvent.createNewAvatarPressed)
+        router.showCreateAvatarView { [weak self] in
+            self?.loadFeaturedAvatars()
+            self?.loadPopularAvatars()
+        }
     }
 
     func loadData() {
@@ -158,6 +170,7 @@ extension ExplorePresenter {
         case avatarPressed(avatarId: String)
         case categoryPressed(category: CharacterOption)
         case devSettingsPressed
+        case createNewAvatarPressed
 
         var eventName: String {
             switch self {
@@ -179,6 +192,8 @@ extension ExplorePresenter {
                 return "ExploreView_Category_Pressed"
             case .devSettingsPressed:
                 return "ExploreView_DevSettings_Pressed"
+            case .createNewAvatarPressed:
+                return "ExploreView_CreateNewAvatar_Pressed"
             }
         }
 

@@ -19,7 +19,7 @@ final class FirebaseABTestService: ABTestService {
         settings.minimumFetchInterval = 0
         remoteConfig.configSettings = settings
 
-        let defaultTests = ActiveABTests(createAccountTest: false, onboardingCommunityTest: false, categoryRowTest: .default)
+        let defaultTests = ActiveABTests(createAccountTest: false, onboardingCommunityTest: false, categoryRowTest: .default, createNewAvatarButtonTest: false)
 
         remoteConfig.setDefaults(defaultTests.asNSObject)
         remoteConfig.activate()
@@ -97,11 +97,13 @@ extension ActiveABTests {
         let createAccountTest = config.configValue(forKey: CodingKeys.createAccountTest.rawValue).boolValue
         let onboardingCommunityTest = config.configValue(forKey: CodingKeys.onboardingCommunityTest.rawValue).boolValue
         let categoryRowTestString = config.configValue(forKey: CodingKeys.categoryRowTest.rawValue).stringValue
+        let createNewAvatarButtonTest = config.configValue(forKey: CodingKeys.createNewAvatarButtonTest.rawValue).boolValue
 
         self.init(
             createAccountTest: createAccountTest,
             onboardingCommunityTest: onboardingCommunityTest,
-            categoryRowTest: CategoryRowTestOption(rawValue: categoryRowTestString) ?? .default
+            categoryRowTest: CategoryRowTestOption(rawValue: categoryRowTestString) ?? .default,
+            createNewAvatarButtonTest: createNewAvatarButtonTest
         )
     }
 
@@ -110,7 +112,8 @@ extension ActiveABTests {
         [
             CodingKeys.createAccountTest.rawValue: NSNumber(value: createAccountTest),
             CodingKeys.onboardingCommunityTest.rawValue: NSNumber(value: onboardingCommunityTest),
-            CodingKeys.categoryRowTest.rawValue: categoryRowTest.rawValue as NSString
+            CodingKeys.categoryRowTest.rawValue: categoryRowTest.rawValue as NSString,
+            CodingKeys.createNewAvatarButtonTest.rawValue: NSNumber(value: createNewAvatarButtonTest)
         ]
     }
 }

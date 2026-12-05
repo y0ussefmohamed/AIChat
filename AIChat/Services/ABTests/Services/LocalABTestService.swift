@@ -17,11 +17,15 @@ class LocalABTestService: EditableABTestService {
     @EnumUserDefault(key: ActiveABTests.CodingKeys.categoryRowTest.rawValue, startingValue: CategoryRowTestOption.allCases.randomElement()!)
     private var categoryRowTest: CategoryRowTestOption
 
+    @UserDefault(key: ActiveABTests.CodingKeys.createNewAvatarButtonTest.rawValue, startingValue: Bool.random())
+    private var createNewAvatarButtonTest: Bool
+
     var activeTests: ActiveABTests {
         ActiveABTests(
             createAccountTest: createAccountTest,
             onboardingCommunityTest: onboardingCommunityTest,
-            categoryRowTest: categoryRowTest
+            categoryRowTest: categoryRowTest,
+            createNewAvatarButtonTest: createNewAvatarButtonTest
         )
     }
 
@@ -29,6 +33,7 @@ class LocalABTestService: EditableABTestService {
         createAccountTest = updatedTests.createAccountTest
         onboardingCommunityTest = updatedTests.onboardingCommunityTest
         categoryRowTest = updatedTests.categoryRowTest
+        createNewAvatarButtonTest = updatedTests.createNewAvatarButtonTest
     }
 
     func fetchUpdatedConfig() async throws -> ActiveABTests {

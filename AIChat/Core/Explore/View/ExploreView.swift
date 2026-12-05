@@ -23,6 +23,10 @@ struct ExploreView: View {
                 featuredLoadingView
             }
 
+            if presenter.createNewAvatarButtonTest {
+                createAvatarButton
+            }
+
             if presenter.categoryRowTest == .original {
                 categoryRow
             }
@@ -89,6 +93,15 @@ extension ExploreView {
         } header: {
             Text("Featured")
         }
+    }
+
+    private var createAvatarButton: some View {
+        Text("Create New Avatar +")
+            .callToActionButton(buttonColor: .accent)
+            .styledButton(.pressable) {
+                presenter.createNewAvatar()
+            }
+            .removeListRowFormatting()
     }
 
     private var categoriesLoadingView: some View {

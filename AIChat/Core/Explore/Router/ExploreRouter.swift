@@ -13,6 +13,7 @@ protocol ExploreRouter {
     func showChatView(avatarId: String)
     func showDevSettings()
     func showCreateAccountView()
+    func showCreateAvatarView(onDismiss: (@MainActor () -> Void)?)
     func showPushNotificationModal(onEnablePressed: @escaping () -> Void)
     func showAlert(alert: AnyAppAlert)
 }

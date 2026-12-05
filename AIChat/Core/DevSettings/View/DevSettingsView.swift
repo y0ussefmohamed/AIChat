@@ -38,6 +38,12 @@ struct DevSettingsView: View {
                 .onChange(of: presenter.categoryRowTest) { _, newValue in
                     presenter.updateCategoryRowTest(to: newValue)
                 }
+
+                Toggle("CreateNewAvatarButtonTest", isOn: $presenter.createNewAvatarButtonTest)
+                    .accessibilityIdentifier(AccessibilityID.DeveloperSettings.createNewAvatarButton)
+                    .onChange(of: presenter.createNewAvatarButtonTest) { _, newValue in
+                        presenter.updateCreateNewAvatarButtonTest(to: newValue)
+                    }
             } header: {
                 Text("AB Test Section")
             }
