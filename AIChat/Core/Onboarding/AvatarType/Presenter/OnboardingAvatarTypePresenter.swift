@@ -9,12 +9,6 @@ import Foundation
 import SwiftUI
 
 @MainActor
-protocol OnboardingAvatarTypeInteractor {
-    func trackEvent(event: any LoggableEvent)
-}
-extension OnboardingInteractor: OnboardingAvatarTypeInteractor {}
-
-@MainActor
 @Observable
 class OnboardingAvatarTypePresenter {
     private let interactor: OnboardingAvatarTypeInteractor

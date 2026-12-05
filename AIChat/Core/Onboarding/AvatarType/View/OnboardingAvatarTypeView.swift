@@ -35,6 +35,7 @@ struct OnboardingAvatarTypeView: View {
         }
         .screenAppearAnalytics(viewName: "OnboardingAvatarTypeView")
         .padding(24)
+        .toolbar(.hidden, for: .navigationBar)
     }
 }
 
