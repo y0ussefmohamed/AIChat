@@ -13,6 +13,7 @@ class OnboardingCompletedPresenter {
     private let interactor: OnboardingCompletedInteractor
     private let router: OnboardingCompletedRouter
     let selectedColor: Color
+    let selectedDefaultCharacter: String?
 
     private(set) var isLoadingToSetupProfile = false
 
@@ -23,11 +24,13 @@ class OnboardingCompletedPresenter {
     init(
         interactor: OnboardingCompletedInteractor,
         router: OnboardingCompletedRouter,
-        selectedColor: Color = .accentColor
+        selectedColor: Color = .accentColor,
+        selectedDefaultCharacter: String? = nil
     ) {
         self.interactor = interactor
         self.router = router
         self.selectedColor = selectedColor
+        self.selectedDefaultCharacter = selectedDefaultCharacter
     }
 
     func onFinishButtonPressed() {
@@ -39,7 +42,7 @@ class OnboardingCompletedPresenter {
         Task {
             defer { isLoadingToSetupProfile = false }
             do {
-                try await interactor.markOnboardingAsCompleted(profileColorHex: hex)
+                try await interactor.markOnboardingAsCompleted(profileColorHex: hex, defaultCharacter: selectedDefaultCharacter)
                 interactor.trackEvent(event: OnboardingCompletedViewEvent.finishSuccess(colorHex: hex))
                 interactor.updateAppState(showTabBar: true)
             } catch {

@@ -71,12 +71,13 @@ class UserManager {
         }
     }
 
-    func markOnboardingAsCompleted(profileColorHex: String) async throws {
+    func markOnboardingAsCompleted(profileColorHex: String, defaultCharacter: String?) async throws {
         logManager?.trackEvent(event: UserManagerEvent.markOnboardingStart(profileColorHex: profileColorHex))
 
         do {
             let uid = try currentUserId()
-            try await remote.markOnboardingAsCompleted(userId: uid, profileColorHex: profileColorHex)
+            try await remote.markOnboardingAsCompleted(
+                userId: uid, profileColorHex: profileColorHex, defaultCharacter: defaultCharacter)
 
             logManager?.trackEvent(event: UserManagerEvent.markOnboardingSuccess(user: currentUser))
         } catch {

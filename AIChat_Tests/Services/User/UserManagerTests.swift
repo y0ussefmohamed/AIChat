@@ -153,17 +153,18 @@ struct UserManagerTests {
         #expect(log.events.last?.type == .severe)
     }
 
-    @Test("Completing onboarding forwards the current user ID and selected color")
-    func markOnboardingAsCompleted_forwardsCurrentUserAndColor() async throws {
+    @Test("Completing onboarding forwards the current user ID, color, and selected character")
+    func markOnboardingAsCompleted_forwardsCurrentUserColorAndCharacter() async throws {
         let fixture = makeManager(user: UserModel(userId: "user_123"))
         let manager = fixture.manager
         let remote = fixture.remote
         let log = fixture.log
 
-        try await manager.markOnboardingAsCompleted(profileColorHex: "#123456")
+        try await manager.markOnboardingAsCompleted(profileColorHex: "#123456", defaultCharacter: "alien")
 
         #expect(remote.onboardingUserID == "user_123")
         #expect(remote.onboardingColor == "#123456")
+        #expect(remote.onboardingCharacter == "alien")
         #expect(log.events.map(\.name) == ["UserManager_MarkOnboarding_Start", "UserManager_MarkOnboarding_Success"])
         #expect(log.events.first?.parameters?["profile_color_hex"] as? String == "#123456")
     }
@@ -176,7 +177,7 @@ struct UserManagerTests {
         let log = fixture.log
 
         await #expect(throws: UserManagerError.noUserId) {
-            try await manager.markOnboardingAsCompleted(profileColorHex: "#123456")
+            try await manager.markOnboardingAsCompleted(profileColorHex: "#123456", defaultCharacter: nil)
         }
         #expect(remote.onboardingUserID == nil)
         #expect(log.events.map(\.name) == ["UserManager_MarkOnboarding_Start", "UserManager_MarkOnboarding_Fail"])
@@ -191,7 +192,7 @@ struct UserManagerTests {
         remote.onboardingError = ManagerTestError.requested
 
         await #expect(throws: ManagerTestError.requested) {
-            try await manager.markOnboardingAsCompleted(profileColorHex: "#123456")
+            try await manager.markOnboardingAsCompleted(profileColorHex: "#123456", defaultCharacter: nil)
         }
         #expect(manager.currentUser?.userId == "user_123")
         #expect(log.events.last?.name == "UserManager_MarkOnboarding_Fail")
@@ -308,6 +309,7 @@ private final class RecordingRemoteUserService: RemoteUserService {
     var deleteError: Error?
     var onboardingUserID: String?
     var onboardingColor: String?
+    var onboardingCharacter: String?
     var deletedUserIDs: [String] = []
 
     func streamUser(userId: String) -> AsyncThrowingStream<UserModel, Error> {
@@ -329,10 +331,11 @@ private final class RecordingRemoteUserService: RemoteUserService {
         if let saveError { throw saveError }
     }
 
-    func markOnboardingAsCompleted(userId: String, profileColorHex: String) async throws {
+    func markOnboardingAsCompleted(userId: String, profileColorHex: String, defaultCharacter: String?) async throws {
         calls.append("onboarding:\(userId)")
         onboardingUserID = userId
         onboardingColor = profileColorHex
+        onboardingCharacter = defaultCharacter
         if let onboardingError { throw onboardingError }
     }
 

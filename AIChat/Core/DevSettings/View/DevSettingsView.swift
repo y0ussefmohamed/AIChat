@@ -26,6 +26,12 @@ struct DevSettingsView: View {
                         presenter.updateOnboardingCommunityTest(to: newValue)
                     }
 
+                Toggle("OnboardingAvatarTypeTest", isOn: $presenter.onboardingAvatarTypeTest)
+                    .accessibilityIdentifier(AccessibilityID.DeveloperSettings.onboardingAvatarType)
+                    .onChange(of: presenter.onboardingAvatarTypeTest) { _, newValue in
+                        presenter.updateOnboardingAvatarTypeTest(to: newValue)
+                    }
+
                 Picker("CategoryRowTest", selection: $presenter.categoryRowTest) {
                     ForEach(CategoryRowTestOption.allCases, id: \.self) { option in
                         Text(option.rawValue.capitalized)

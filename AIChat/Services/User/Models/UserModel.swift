@@ -18,6 +18,7 @@ struct UserModel: Codable {
     let lastSignInDate: Date?
     let didCompleteOnboarding: Bool?
     let profileColorHex: String? /// Hex is used because we can't store a `Color Type` inside Firebase because it is SwiftUI specific
+    let defaultCharacterOption: String?
 
     enum CodingKeys: String, CodingKey {
         case userId = "user_id"
@@ -28,6 +29,7 @@ struct UserModel: Codable {
         case lastSignInDate = "last_sign_in_date"
         case didCompleteOnboarding = "did_complete_onboarding"
         case profileColorHex = "profile_color_hex"
+        case defaultCharacterOption = "default_character_option"
     }
 
     var asEventParameter: [String: Any] {
@@ -39,7 +41,8 @@ struct UserModel: Codable {
             "user_\(CodingKeys.creationVersion.rawValue)": creationVersion,
             "user_\(CodingKeys.lastSignInDate.rawValue)": lastSignInDate?.yearMonthDayString,
             "user_\(CodingKeys.didCompleteOnboarding.rawValue)": didCompleteOnboarding,
-            "user_\(CodingKeys.profileColorHex.rawValue)": profileColorHex
+            "user_\(CodingKeys.profileColorHex.rawValue)": profileColorHex,
+            "user_\(CodingKeys.defaultCharacterOption.rawValue)": defaultCharacterOption
         ]
 
         return dict.compactMapValues { $0 }
@@ -53,7 +56,8 @@ struct UserModel: Codable {
         creationVersion: String? = nil,
         lastSignInDate: Date? = nil,
         didCompleteOnboarding: Bool? = nil,
-        profileColorHex: String? = nil
+        profileColorHex: String? = nil,
+        defaultCharacterOption: String? = nil
     ) {
         self.userId = userId
         self.email = email
@@ -63,6 +67,7 @@ struct UserModel: Codable {
         self.lastSignInDate = lastSignInDate
         self.didCompleteOnboarding = didCompleteOnboarding
         self.profileColorHex = profileColorHex
+        self.defaultCharacterOption = defaultCharacterOption
     }
 
     init(auth: UserAuthInfo, creationVersion: String?) {

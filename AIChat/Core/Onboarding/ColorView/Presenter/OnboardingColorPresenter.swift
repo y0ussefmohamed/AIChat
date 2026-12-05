@@ -37,7 +37,11 @@ class OnboardingColorPresenter {
         guard let selectedColor else { return }
         let hex = selectedColor.toHex()
         interactor.trackEvent(event: OnboardingColorViewEvent.continueButtonPressed(hex: hex))
-        router.showOnboardingCompletedView(selectedColor: selectedColor)
+        if interactor.activeTests.onboardingAvatarTypeTest {
+            router.showOnboardingAvatarTypeView(selectedColor: selectedColor)
+        } else {
+            router.showOnboardingCompletedView(selectedColor: selectedColor, defaultCharacter: nil)
+        }
     }
 }
 

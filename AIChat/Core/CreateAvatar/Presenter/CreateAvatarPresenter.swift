@@ -19,13 +19,19 @@ class CreateAvatarPresenter {
 
     var isSavingAvatar: Bool = false
     var avatarName: String = ""
-    var characterOption: CharacterOption = .default
+
     var characterAction: CharacterAction = .default
     var characterLocation: CharacterLocation = .default
+    var characterOption: CharacterOption = .default
+
+    private var defaultCharacterOption: CharacterOption {
+        interactor.currentUser?.defaultCharacterOption.flatMap(CharacterOption.init(rawValue:)) ?? .default
+    }
 
     init(interactor: CreateAvatarInteractor, router: CreateAvatarRouter) {
         self.interactor = interactor
         self.router = router
+        self.characterOption = defaultCharacterOption
     }
 
     func onBackButtonPressed() {
@@ -95,7 +101,7 @@ class CreateAvatarPresenter {
         imageGenerationError = nil
         avatarName = ""
         characterAction = .default
-        characterOption = .default
+        characterOption = defaultCharacterOption
         characterLocation = .default
     }
 }

@@ -19,7 +19,7 @@ final class FirebaseABTestService: ABTestService {
         settings.minimumFetchInterval = 0
         remoteConfig.configSettings = settings
 
-        let defaultTests = ActiveABTests(createAccountTest: false, onboardingCommunityTest: false, categoryRowTest: .default, createNewAvatarButtonTest: false)
+        let defaultTests = ActiveABTests(createAccountTest: false, onboardingCommunityTest: false, categoryRowTest: .default, createNewAvatarButtonTest: false, onboardingAvatarTypeTest: false)
 
         remoteConfig.setDefaults(defaultTests.asNSObject)
         remoteConfig.activate()
@@ -98,12 +98,14 @@ extension ActiveABTests {
         let onboardingCommunityTest = config.configValue(forKey: CodingKeys.onboardingCommunityTest.rawValue).boolValue
         let categoryRowTestString = config.configValue(forKey: CodingKeys.categoryRowTest.rawValue).stringValue
         let createNewAvatarButtonTest = config.configValue(forKey: CodingKeys.createNewAvatarButtonTest.rawValue).boolValue
+        let onboardingAvatarTypeTest = config.configValue(forKey: CodingKeys.onboardingAvatarTypeTest.rawValue).boolValue
 
         self.init(
             createAccountTest: createAccountTest,
             onboardingCommunityTest: onboardingCommunityTest,
             categoryRowTest: CategoryRowTestOption(rawValue: categoryRowTestString) ?? .default,
-            createNewAvatarButtonTest: createNewAvatarButtonTest
+            createNewAvatarButtonTest: createNewAvatarButtonTest,
+            onboardingAvatarTypeTest: onboardingAvatarTypeTest
         )
     }
 
@@ -113,7 +115,8 @@ extension ActiveABTests {
             CodingKeys.createAccountTest.rawValue: NSNumber(value: createAccountTest),
             CodingKeys.onboardingCommunityTest.rawValue: NSNumber(value: onboardingCommunityTest),
             CodingKeys.categoryRowTest.rawValue: categoryRowTest.rawValue as NSString,
-            CodingKeys.createNewAvatarButtonTest.rawValue: NSNumber(value: createNewAvatarButtonTest)
+            CodingKeys.createNewAvatarButtonTest.rawValue: NSNumber(value: createNewAvatarButtonTest),
+            CodingKeys.onboardingAvatarTypeTest.rawValue: NSNumber(value: onboardingAvatarTypeTest)
         ]
     }
 }

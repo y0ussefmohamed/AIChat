@@ -18,6 +18,7 @@ class DevSettingsPresenter {
     var onboardingCommunityTest: Bool = false
     var categoryRowTest: CategoryRowTestOption = .default
     var createNewAvatarButtonTest: Bool = false
+    var onboardingAvatarTypeTest: Bool = false
 
     init (interactor: DevSettingsInteractor, router: DevSettingsRouter) {
         self.interactor = interactor
@@ -27,7 +28,6 @@ class DevSettingsPresenter {
     var canOverrideTests: Bool {
         interactor.canOverrideTests
     }
-
 
     var authInfo: [(key: String, value: Any)] {
         interactor.auth?.asEventParameter.asAlphabeticalString ?? []
@@ -44,6 +44,7 @@ class DevSettingsPresenter {
     func loadActiveTests() {
         createAccountTest = interactor.activeTests.createAccountTest
         onboardingCommunityTest = interactor.activeTests.onboardingCommunityTest
+        onboardingAvatarTypeTest = interactor.activeTests.onboardingAvatarTypeTest
         categoryRowTest = interactor.activeTests.categoryRowTest
         createNewAvatarButtonTest = interactor.activeTests.createNewAvatarButtonTest
     }
@@ -72,6 +73,22 @@ class DevSettingsPresenter {
 
         var tests = interactor.activeTests
         tests.update(onboardingCommunityTest: newValue)
+
+        do {
+            try interactor.override(updatedTests: tests)
+        } catch {
+            loadActiveTests()
+            router.showAlert(alert: AnyAppAlert(error: error))
+        }
+    }
+
+    func updateOnboardingAvatarTypeTest(to newValue: Bool) {
+        guard newValue != interactor.activeTests.onboardingAvatarTypeTest else {
+            return
+        }
+
+        var tests = interactor.activeTests
+        tests.update(onboardingAvatarTypeTest: newValue)
 
         do {
             try interactor.override(updatedTests: tests)

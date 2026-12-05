@@ -30,7 +30,7 @@ final class MockUserService: RemoteUserService {
         continuation?.yield(user)
     }
 
-    func markOnboardingAsCompleted(userId: String, profileColorHex: String) async throws {
+    func markOnboardingAsCompleted(userId: String, profileColorHex: String, defaultCharacter: String?) async throws {
         guard let currentUser else { return }
         let updatedUser = UserModel(
             userId: currentUser.userId,
@@ -40,7 +40,8 @@ final class MockUserService: RemoteUserService {
             creationVersion: currentUser.creationVersion,
             lastSignInDate: currentUser.lastSignInDate,
             didCompleteOnboarding: true,
-            profileColorHex: profileColorHex
+            profileColorHex: profileColorHex,
+            defaultCharacterOption: defaultCharacter ?? currentUser.defaultCharacterOption
         )
         
         self.currentUser = updatedUser

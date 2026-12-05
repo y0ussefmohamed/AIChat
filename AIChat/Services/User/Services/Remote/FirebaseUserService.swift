@@ -23,11 +23,14 @@ struct FirebaseUserService: RemoteUserService {
         try collection.document(user.userId).setData(from: user, merge: true)
     }
 
-    func markOnboardingAsCompleted(userId: String, profileColorHex: String) async throws {
-        let updates: [String: Any] = [
+    func markOnboardingAsCompleted(userId: String, profileColorHex: String, defaultCharacter: String?) async throws {
+        var updates: [String: Any] = [
             UserModel.CodingKeys.didCompleteOnboarding.rawValue: true,
             UserModel.CodingKeys.profileColorHex.rawValue: profileColorHex
         ]
+        if let defaultCharacter {
+            updates[UserModel.CodingKeys.defaultCharacterOption.rawValue] = defaultCharacter
+        }
 
         try await collection.document(userId).updateData(updates)
     }

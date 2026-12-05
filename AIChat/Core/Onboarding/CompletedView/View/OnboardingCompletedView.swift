@@ -44,7 +44,7 @@ struct OnboardingCompletedView: View {
     let builder = OnboardingBuilder(interactor: OnboardingInteractor(container: container))
 
     return GlobalRouterView { router in
-        builder.onboardingCompletedView(router: router)
+        builder.onboardingCompletedView(router: router, selectedColor: .red, defaultCharacter: "Man")
     }
     .previewEnvironment()
     .environment(logManager)

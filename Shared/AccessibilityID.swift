@@ -121,6 +121,7 @@ enum AccessibilityID {
         static let community = "developerSettings.community"
         static let categoryRow = "developerSettings.categoryRow"
         static let createNewAvatarButton = "developerSettings.createNewAvatarButton"
+        static let onboardingAvatarType = "developerSettings.onboardingAvatarType"
         static let close = "developerSettings.close"
         static func categoryOption(_ value: String) -> String { "developerSettings.categoryRow.\(value)" }
     }

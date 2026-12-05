@@ -9,6 +9,7 @@ import Foundation
 
 @MainActor
 protocol OnboardingColorInteractor {
+    var activeTests: ActiveABTests { get }
     func trackEvent(event: any LoggableEvent)
 }
 extension OnboardingInteractor: OnboardingColorInteractor {}

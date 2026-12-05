@@ -20,12 +20,16 @@ class LocalABTestService: EditableABTestService {
     @UserDefault(key: ActiveABTests.CodingKeys.createNewAvatarButtonTest.rawValue, startingValue: Bool.random())
     private var createNewAvatarButtonTest: Bool
 
+    @UserDefault(key: ActiveABTests.CodingKeys.onboardingAvatarTypeTest.rawValue, startingValue: Bool.random())
+    private var onboardingAvatarTypeTest: Bool
+
     var activeTests: ActiveABTests {
         ActiveABTests(
             createAccountTest: createAccountTest,
             onboardingCommunityTest: onboardingCommunityTest,
             categoryRowTest: categoryRowTest,
-            createNewAvatarButtonTest: createNewAvatarButtonTest
+            createNewAvatarButtonTest: createNewAvatarButtonTest,
+            onboardingAvatarTypeTest: onboardingAvatarTypeTest
         )
     }
 
@@ -34,6 +38,7 @@ class LocalABTestService: EditableABTestService {
         onboardingCommunityTest = updatedTests.onboardingCommunityTest
         categoryRowTest = updatedTests.categoryRowTest
         createNewAvatarButtonTest = updatedTests.createNewAvatarButtonTest
+        onboardingAvatarTypeTest = updatedTests.onboardingAvatarTypeTest
     }
 
     func fetchUpdatedConfig() async throws -> ActiveABTests {

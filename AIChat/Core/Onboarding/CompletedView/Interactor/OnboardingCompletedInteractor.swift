@@ -9,7 +9,7 @@ import Foundation
 
 @MainActor
 protocol OnboardingCompletedInteractor {
-    func markOnboardingAsCompleted(profileColorHex: String) async throws
+    func markOnboardingAsCompleted(profileColorHex: String, defaultCharacter: String?) async throws
     func trackEvent(event: any LoggableEvent)
     func updateAppState(showTabBar: Bool)
 }

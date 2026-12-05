@@ -40,9 +40,17 @@ struct OnboardingRouter: GlobalRouter {
         }
     }
 
-    func showOnboardingCompletedView(selectedColor: Color) {
+    func showOnboardingAvatarTypeView(selectedColor: Color) {
         router.showScreen(segueOption: .push) { router in
-            builder.onboardingCompletedView(router: router, selectedColor: selectedColor)
+            builder.onboardingAvatarTypeView(router: router, selectedColor: selectedColor)
+        }
+    }
+
+    func showOnboardingCompletedView(selectedColor: Color, defaultCharacter: String?) {
+        router.showScreen(segueOption: .push) { router in
+            builder.onboardingCompletedView(router: router,
+                                            selectedColor: selectedColor,
+                                            defaultCharacter: defaultCharacter)
         }
     }
 }

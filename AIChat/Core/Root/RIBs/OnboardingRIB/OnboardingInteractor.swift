@@ -53,8 +53,9 @@ struct OnboardingInteractor {
         try await userManager.logIn(auth: auth, isNewUser: isNewUser)
     }
 
-    func markOnboardingAsCompleted(profileColorHex: String) async throws {
-        try await userManager.markOnboardingAsCompleted(profileColorHex: profileColorHex)
+    func markOnboardingAsCompleted(profileColorHex: String, defaultCharacter: String?) async throws {
+        try await userManager.markOnboardingAsCompleted(profileColorHex: profileColorHex,
+                                                        defaultCharacter: defaultCharacter)
     }
 
     // MARK: - LogManager

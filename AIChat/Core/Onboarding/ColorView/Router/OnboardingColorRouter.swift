@@ -9,6 +9,7 @@ import SwiftUI
 
 @MainActor
 protocol OnboardingColorRouter {
-    func showOnboardingCompletedView(selectedColor: Color)
+    func showOnboardingAvatarTypeView(selectedColor: Color)
+    func showOnboardingCompletedView(selectedColor: Color, defaultCharacter: String?)
 }
 extension OnboardingRouter: OnboardingColorRouter { }

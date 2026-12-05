@@ -78,12 +78,25 @@ struct OnboardingBuilder: Builder {
         .asAnyView()
     }
 
-    func onboardingCompletedView(router: Router, selectedColor: Color = .accentColor) -> AnyView {
+    func onboardingAvatarTypeView(router: Router, selectedColor: Color) -> AnyView {
+        OnboardingAvatarTypeView(
+            presenter: OnboardingAvatarTypePresenter(
+                interactor: interactor,
+                router: OnboardingRouter(router: router, builder: self),
+                selectedColor: selectedColor
+            )
+        )
+        .asAnyView()
+    }
+
+    func onboardingCompletedView(router: Router, selectedColor: Color = .accentColor,
+                                 defaultCharacter: String?) -> AnyView {
         OnboardingCompletedView(
             presenter: OnboardingCompletedPresenter(
                 interactor: interactor,
                 router: OnboardingRouter(router: router, builder: self),
-                selectedColor: selectedColor
+                selectedColor: selectedColor,
+                selectedDefaultCharacter: defaultCharacter
             )
         )
         .asAnyView()

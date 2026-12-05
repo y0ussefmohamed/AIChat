@@ -34,14 +34,20 @@ final class UITestUserService: RemoteUserService {
     }
 
     func saveUser(_ value: UserModel) async throws {
-        user = UserModel(userId: value.userId, email: value.email, isAnonymous: value.isAnonymous, creationDate: value.creationDate, creationVersion: value.creationVersion, lastSignInDate: value.lastSignInDate, didCompleteOnboarding: user.didCompleteOnboarding, profileColorHex: user.profileColorHex)
+        user = UserModel(userId: value.userId, email: value.email, isAnonymous: value.isAnonymous,
+                         creationDate: value.creationDate, creationVersion: value.creationVersion,
+                         lastSignInDate: value.lastSignInDate, didCompleteOnboarding: user.didCompleteOnboarding,
+                         profileColorHex: user.profileColorHex,
+                         defaultCharacterOption: value.defaultCharacterOption ?? user.defaultCharacterOption)
         publish()
     }
 
-    func markOnboardingAsCompleted(userId: String, profileColorHex: String) async throws {
+    func markOnboardingAsCompleted(userId: String, profileColorHex: String, defaultCharacter: String?) async throws {
         if scenario == .slowOnboarding { try await Task.sleep(for: .seconds(2)) }
         if scenario == .onboardingFailure { throw UITestFailure.requested }
-        user = UserModel(userId: user.userId, email: user.email, isAnonymous: user.isAnonymous, didCompleteOnboarding: true, profileColorHex: profileColorHex)
+        user = UserModel(userId: user.userId, email: user.email, isAnonymous: user.isAnonymous,
+                         didCompleteOnboarding: true, profileColorHex: profileColorHex,
+                         defaultCharacterOption: defaultCharacter ?? user.defaultCharacterOption)
         publish()
     }
 
